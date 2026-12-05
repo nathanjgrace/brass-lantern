@@ -18,7 +18,9 @@ export function App() {
     const { game, script } = params()
     ;(async () => {
       const base = import.meta.env.BASE_URL
-      const packRes = await fetch(`${base}packs/${game}/pack.json`)
+      // Public packs ship with the site; private ones (Beyond Zork) only exist on the dev server.
+      let packRes = await fetch(`${base}packs/${game}/pack.json`)
+      if (!packRes.ok || !packRes.headers.get('content-type')?.includes('json')) packRes = await fetch(`${base}local/packs/${game}/pack.json`)
       if (!packRes.ok) throw new Error(`No pack for "${game}"`)
       const pack: Pack = await packRes.json()
       const storyRes = await fetch(`${base}local/stories/${pack.story.file}`)
@@ -31,7 +33,7 @@ export function App() {
       if (script) {
         const cmds = script.split(';')
         const step = () => {
-          if (!cmds.length) return
+          if (!cmds.length) { if (c.waiting.value) (window as any).mifScriptDone = true; else setTimeout(step, 30); return }
           if (c.waiting.value) { c.submit(cmds.shift()!); setTimeout(step, 30) } else setTimeout(step, 30)
         }
         setTimeout(step, 50)

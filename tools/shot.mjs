@@ -26,8 +26,7 @@ try {
     await page.screenshot({ path: out.replace(/\.png$/, '-fail.png') })
     throw e
   }
-  const n = script ? script.split(';').length : 0
-  await page.waitForFunction(k => window.mif && window.mif.entries.value.filter(e => e.command !== undefined).length >= k && window.mif.waiting.value, n, { timeout: 30_000 })
+  if (script) await page.waitForFunction(() => window.mifScriptDone, null, { timeout: 30_000 })
   if (opt.open === 'inventory') await page.keyboard.press('Alt+i')
   if (opt.open === 'hints') {
     await page.keyboard.press('Alt+h')

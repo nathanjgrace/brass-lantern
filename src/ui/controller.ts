@@ -72,7 +72,7 @@ export class GameController {
     const s = snapshot(z, this.idx, this.tracker)
     // Tidy the paragraphs: drop the trailing prompt and blank runs; mark the room heading.
     const paras = this.pending
-      .map(p => ({ ...p, text: p.text.replace(/\s+$/, '') }))
+      .map(p => ({ ...p, text: p.style === 'preformatted' ? p.text.replace(/\s+$/, '') : p.text.trim() }))
       .filter(p => p.text.trim() && p.text.trim() !== '>')
     for (const p of paras) p.text = p.text.replace(/\n>\s*$/, '')
     for (const p of paras) if (p.text.trim() === s.roomName) p.heading = true

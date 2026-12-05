@@ -9,6 +9,7 @@ import { CreaturePanel } from './CreaturePanel.tsx'
 import { InventoryFlyout } from './InventoryFlyout.tsx'
 import { HintsDrawer } from './HintsDrawer.tsx'
 import { CarryingStrip } from './CarryingStrip.tsx'
+import { StatsPanel } from './StatsPanel.tsx'
 
 export type Overlay = null | 'inventory' | 'hints' | 'map'
 
@@ -40,6 +41,7 @@ export function GameScreen({ ctl }: { ctl: GameController }) {
         <CommandBar ctl={ctl} />
       </main>
       <aside class="col col-map">
+        <StatsPanel ctl={ctl} />
         <MapPanel ctl={ctl} expanded={false} onExpand={() => toggle('map')} />
         {s && s.creatures.length > 0 && <CreaturePanel ctl={ctl} />}
         <CarryingStrip ctl={ctl} onOpen={() => toggle('inventory')} />

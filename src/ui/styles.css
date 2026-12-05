@@ -209,6 +209,15 @@ button { font: inherit; color: inherit; }
 .ghosts { opacity: .7; }
 .ghosts .node rect { fill: rgba(20, 26, 38, .85); }
 
+/* ---------- character sheet ---------- */
+.statsheet { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+.statsheet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+.sheet-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; }
+.sheet-id { color: var(--text-2); }
+.sheet-val { font-weight: 700; font-variant-numeric: tabular-nums; }
+.sheet-val small { color: var(--muted); font-weight: 500; }
+.sheet-fill { background: linear-gradient(90deg, #6f8fd0, #9fc0ff); }
+
 /* ---------- carrying ---------- */
 .carrying { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
 .carrying .panel-head { margin-bottom: 8px; }
