@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """One-off: assemble packs/zork1/pack.json from the layout draft plus curated entries.
 After this first run the pack is edited by hand; rerun only to rebuild from scratch.
-    python3 tools/build-zork1-pack.py private/rooms-draft.json > packs/zork1/pack.json
+    python3 tools/build-zork1-pack.py private/rooms-draft.json > public/packs/zork1/pack.json
 """
 import codecs, json, sys
 

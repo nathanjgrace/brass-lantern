@@ -5,7 +5,7 @@ import { play } from './play.ts'
 import { PackIndex, Tracker, snapshot, evaluate } from '../src/pack/state.ts'
 
 const STORY = 'private/stories/zork1.z3'
-const pack = JSON.parse(readFileSync('packs/zork1/pack.json', 'utf8'))
+const pack = JSON.parse(readFileSync('public/packs/zork1/pack.json', 'utf8'))
 
 test('zork1: opening state comes from memory', { skip: !existsSync(STORY) }, async () => {
   const idx = new PackIndex(pack)

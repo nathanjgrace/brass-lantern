@@ -1,7 +1,7 @@
 // bootstrap-pack: draft the rooms section of a pack from a story file. Places hand-anchored
 // rooms where given and lays out the rest breadth-first along exit directions, nudging
 // rooms apart when cells collide. The output is a starting point to curate by hand.
-//   node tools/bootstrap-pack.ts private/stories/zork1.z3 packs/zork1/layout-anchors.json > draft.json
+//   node tools/bootstrap-pack.ts private/stories/zork1.z3 tools/zork1-layout-anchors.json > draft.json
 import { readFileSync } from 'node:fs'
 import { ZMem } from '../src/zmachine/zmem.ts'
 import { decodeExits } from '../src/pack/exits.ts'

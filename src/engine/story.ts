@@ -1,7 +1,7 @@
 // Story: one running Z-machine game. Wraps ifvms ZVM + glkapi.js + AppGlkOte and gives the
 // app a turn-based API: text out, input requests, and a ZMem view of live memory.
 import { ZVM } from 'ifvms'
-import GlkApi from 'glkote-term/src/glkapi.js'
+import GlkApi from '../vendor/glkapi.js'
 import { AppGlkOte, type OteEvents, type InputRequest, type Para } from './glkote.ts'
 import { createDialog } from './dialog.ts'
 import { ZMem } from '../zmachine/zmem.ts'
