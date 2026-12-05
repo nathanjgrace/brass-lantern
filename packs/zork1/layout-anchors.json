@@ -1,0 +1,33 @@
+{
+  "roomsParent": 39,
+  "exits": { "format": "zil-v3", "openAttr": 11,
+    "props": { "31": "n", "30": "e", "29": "w", "28": "s", "27": "ne", "26": "nw", "25": "se", "24": "sw", "23": "u", "22": "d", "21": "in", "20": "out", "19": "land" } },
+  "anchors": {
+    "64":  { "x": 0,   "y": 0,   "layer": "surface" },
+    "137": { "x": 2,   "y": -2,  "layer": "surface" },
+    "209": { "x": 2,   "y": 2,   "layer": "surface" },
+    "85":  { "x": 4,   "y": 0,   "layer": "surface" },
+    "75":  { "x": 1.6, "y": 0,   "layer": "surface" },
+    "27":  { "x": 2.6, "y": 0,   "layer": "surface" },
+    "187": { "x": 2.6, "y": -0.9,"layer": "surface" },
+    "244": { "x": -2,  "y": 2,   "layer": "surface" },
+    "87":  { "x": -2,  "y": 0,   "layer": "surface" },
+    "238": { "x": 2,   "y": -4,  "layer": "surface" },
+    "5":   { "x": 3,   "y": -5,  "layer": "surface" },
+    "160": { "x": 0,   "y": -4,  "layer": "surface" },
+    "32":  { "x": 4,   "y": -4,  "layer": "surface" },
+    "167": { "x": 6,   "y": -4,  "layer": "surface" },
+    "128": { "x": 6,   "y": 0,   "layer": "surface" },
+    "221": { "x": 2,   "y": 4,   "layer": "surface" },
+    "22":  { "x": 8,   "y": 0,   "layer": "surface" },
+    "21":  { "x": 9,   "y": 1.5, "layer": "surface" },
+    "74":  { "x": 9,   "y": 3,   "layer": "surface" },
+    "125": { "x": 9,   "y": 5,   "layer": "surface" },
+    "202": { "x": 11,  "y": 5,   "layer": "surface" },
+    "47":  { "x": 13,  "y": 5,   "layer": "surface" }
+  },
+  "seeds": {
+    "33": { "x": 0, "y": 0, "layer": "underground" },
+    "40": { "x": 14, "y": 3, "layer": "surface" }
+  }
+}

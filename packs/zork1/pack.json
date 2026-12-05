@@ -1,0 +1,1670 @@
+{
+ "format": "mif-pack/1",
+ "id": "zork1",
+ "title": "Zork I",
+ "subtitle": "The Great Underground Empire",
+ "story": {
+  "file": "zork1.z3",
+  "source": "bundled",
+  "release": 119,
+  "serial": "880429",
+  "licence": "MIT (Microsoft, 2025-11-20)"
+ },
+ "screen": {
+  "cols": 100,
+  "rows": 40
+ },
+ "memory": {
+  "player": 44,
+  "location": {
+   "global": 0
+  },
+  "score": {
+   "global": 1
+  },
+  "maxScore": 350,
+  "moves": {
+   "global": 2
+  },
+  "roomsParent": 39,
+  "exits": {
+   "format": "zil-v3",
+   "openAttr": 11,
+   "props": {
+    "31": "n",
+    "30": "e",
+    "29": "w",
+    "28": "s",
+    "27": "ne",
+    "26": "nw",
+    "25": "se",
+    "24": "sw",
+    "23": "u",
+    "22": "d",
+    "21": "in",
+    "20": "out",
+    "19": "land"
+   }
+  },
+  "attrs": {
+   "visited": 3,
+   "open": 11,
+   "container": 18,
+   "creature": 30,
+   "takeable": 17,
+   "scenery": 14,
+   "invisible": 7,
+   "lightSource": 31,
+   "lit": 19,
+   "weapon": 29
+  },
+  "ignoreParents": [
+   48,
+   61
+  ]
+ },
+ "regions": {
+  "fields": {
+   "name": "Fields",
+   "tint": "#9fbf7a"
+  },
+  "house": {
+   "name": "The White House",
+   "tint": "#e8dcc0"
+  },
+  "forest": {
+   "name": "Forest",
+   "tint": "#5e8a5a"
+  },
+  "wilds": {
+   "name": "Wilderness",
+   "tint": "#b49a6a"
+  },
+  "underground": {
+   "name": "Great Underground Empire",
+   "tint": "#8c7fb0"
+  }
+ },
+ "layers": {
+  "surface": {
+   "name": "Above Ground",
+   "decor": [
+    {
+     "type": "house",
+     "x": 2.1,
+     "y": -0.3,
+     "w": 2.6,
+     "h": 2.0
+    }
+   ]
+  },
+  "underground": {
+   "name": "Underground"
+  }
+ },
+ "artBase": "art/",
+ "rooms": {
+  "2": {
+   "id": "temple",
+   "name": "Temple",
+   "map": {
+    "x": 5,
+    "y": 1,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "3": {
+   "id": "coal-mine-3",
+   "name": "Coal Mine",
+   "map": {
+    "x": 8,
+    "y": -17,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "4": {
+   "id": "atlantis-room",
+   "name": "Atlantis Room",
+   "map": {
+    "x": 3,
+    "y": -9,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "5": {
+   "id": "up-a-tree",
+   "name": "Up a Tree",
+   "map": {
+    "x": 3,
+    "y": -5,
+    "layer": "surface"
+   },
+   "region": "forest"
+  },
+  "8": {
+   "id": "timber-room",
+   "name": "Timber Room",
+   "map": {
+    "x": 4,
+    "y": -15,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "11": {
+   "id": "dome-room",
+   "name": "Dome Room",
+   "map": {
+    "x": 8,
+    "y": 0,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "13": {
+   "id": "land-of-the-dead",
+   "name": "Land of the Dead",
+   "map": {
+    "x": 6,
+    "y": 3,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "15": {
+   "id": "round-room",
+   "name": "Round Room",
+   "map": {
+    "x": 4,
+    "y": -2,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "16": {
+   "id": "ladder-top",
+   "name": "Ladder Top",
+   "map": {
+    "x": 7,
+    "y": -16,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "18": {
+   "id": "torch-room",
+   "name": "Torch Room",
+   "map": {
+    "x": 7,
+    "y": 1,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "19": {
+   "id": "maze-19",
+   "name": "Maze",
+   "map": {
+    "x": -2,
+    "y": 0,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "21": {
+   "id": "rocky-ledge",
+   "name": "Rocky Ledge",
+   "map": {
+    "x": 9,
+    "y": 1.5,
+    "layer": "surface"
+   },
+   "region": "wilds"
+  },
+  "22": {
+   "id": "canyon-view",
+   "name": "Canyon View",
+   "map": {
+    "x": 8,
+    "y": 0,
+    "layer": "surface"
+   },
+   "region": "wilds"
+  },
+  "25": {
+   "id": "damp-cave",
+   "name": "Damp Cave",
+   "map": {
+    "x": 8,
+    "y": -2,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "27": {
+   "id": "kitchen",
+   "name": "Kitchen",
+   "map": {
+    "x": 2.6,
+    "y": 0,
+    "layer": "surface"
+   },
+   "region": "house",
+   "caption": "A kitchen left as if someone stepped out a moment ago."
+  },
+  "30": {
+   "id": "sandy-beach",
+   "name": "Sandy Beach",
+   "map": {
+    "x": 14,
+    "y": 1,
+    "layer": "surface"
+   },
+   "region": "wilds"
+  },
+  "31": {
+   "id": "slide-room",
+   "name": "Slide Room",
+   "map": {
+    "x": 2,
+    "y": -14,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "32": {
+   "id": "forest-32",
+   "name": "Forest",
+   "map": {
+    "x": 4,
+    "y": -4,
+    "layer": "surface"
+   },
+   "region": "forest"
+  },
+  "33": {
+   "id": "cellar",
+   "name": "Cellar",
+   "map": {
+    "x": 0,
+    "y": 0,
+    "layer": "underground"
+   },
+   "region": "underground",
+   "dark": true
+  },
+  "34": {
+   "id": "maze-34",
+   "name": "Maze",
+   "map": {
+    "x": 0,
+    "y": -3,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "37": {
+   "id": "frigid-river-37",
+   "name": "Frigid River",
+   "map": null,
+   "region": "underground"
+  },
+  "38": {
+   "id": "entrance-to-hades",
+   "name": "Entrance to Hades",
+   "map": {
+    "x": 5,
+    "y": 3,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "40": {
+   "id": "shore",
+   "name": "Shore",
+   "map": {
+    "x": 14,
+    "y": 3,
+    "layer": "surface"
+   },
+   "region": "wilds"
+  },
+  "42": {
+   "id": "maze-42",
+   "name": "Maze",
+   "map": {
+    "x": -4,
+    "y": -3,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "45": {
+   "id": "frigid-river-45",
+   "name": "Frigid River",
+   "map": null,
+   "region": "underground"
+  },
+  "46": {
+   "id": "gas-room",
+   "name": "Gas Room",
+   "map": {
+    "x": 4,
+    "y": -19,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "47": {
+   "id": "aragain-falls",
+   "name": "Aragain Falls",
+   "map": {
+    "x": 13,
+    "y": 5,
+    "layer": "surface"
+   },
+   "region": "wilds"
+  },
+  "50": {
+   "id": "maze-50",
+   "name": "Maze",
+   "map": {
+    "x": 1,
+    "y": -2,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "51": {
+   "id": "maze-51",
+   "name": "Maze",
+   "map": {
+    "x": -1,
+    "y": -4,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "52": {
+   "id": "mirror-room-52",
+   "name": "Mirror Room",
+   "map": {
+    "x": 4,
+    "y": 2,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "53": {
+   "id": "frigid-river-53",
+   "name": "Frigid River",
+   "map": null,
+   "region": "underground"
+  },
+  "54": {
+   "id": "maze-54",
+   "name": "Maze",
+   "map": {
+    "x": -1,
+    "y": -1,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "62": {
+   "id": "cave-62",
+   "name": "Cave",
+   "map": {
+    "x": 4,
+    "y": -10,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "64": {
+   "id": "west-of-house",
+   "name": "West of House",
+   "map": {
+    "x": 0,
+    "y": 0,
+    "layer": "surface"
+   },
+   "region": "fields",
+   "art": "rooms/west-of-house.svg",
+   "caption": "Open grass, a shuttered white house, and the forest pressing close behind."
+  },
+  "67": {
+   "id": "stream-view",
+   "name": "Stream View",
+   "map": {
+    "x": 1,
+    "y": -3,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "69": {
+   "id": "engravings-cave",
+   "name": "Engravings Cave",
+   "map": {
+    "x": 6,
+    "y": 0,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "72": {
+   "id": "ladder-bottom",
+   "name": "Ladder Bottom",
+   "map": {
+    "x": 6,
+    "y": -15,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "74": {
+   "id": "canyon-bottom",
+   "name": "Canyon Bottom",
+   "map": {
+    "x": 9,
+    "y": 3,
+    "layer": "surface"
+   },
+   "region": "wilds"
+  },
+  "75": {
+   "id": "living-room",
+   "name": "Living Room",
+   "map": {
+    "x": 1.6,
+    "y": 0,
+    "layer": "surface"
+   },
+   "region": "house",
+   "caption": "Odd furniture, a heavy rug, and a case built to be filled."
+  },
+  "78": {
+   "id": "cyclops-room",
+   "name": "Cyclops Room",
+   "map": {
+    "x": 1,
+    "y": 2,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "81": {
+   "id": "maze-81",
+   "name": "Maze",
+   "map": {
+    "x": -2,
+    "y": -3,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "82": {
+   "id": "treasure-room",
+   "name": "Treasure Room",
+   "map": {
+    "x": 2,
+    "y": 1,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "85": {
+   "id": "behind-house",
+   "name": "Behind House",
+   "map": {
+    "x": 4,
+    "y": 0,
+    "layer": "surface"
+   },
+   "region": "fields",
+   "caption": "The back of the house, where one window doesn't sit quite flush."
+  },
+  "86": {
+   "id": "stream",
+   "name": "Stream",
+   "map": {
+    "x": 4,
+    "y": -6,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "87": {
+   "id": "forest-87",
+   "name": "Forest",
+   "map": {
+    "x": -2,
+    "y": 0,
+    "layer": "surface"
+   },
+   "region": "forest"
+  },
+  "89": {
+   "id": "machine-room",
+   "name": "Machine Room",
+   "map": {
+    "x": 2,
+    "y": -13,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "90": {
+   "id": "coal-mine-90",
+   "name": "Coal Mine",
+   "map": {
+    "x": 8,
+    "y": -21,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "93": {
+   "id": "smelly-room",
+   "name": "Smelly Room",
+   "map": {
+    "x": 5,
+    "y": -20,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "95": {
+   "id": "reservoir",
+   "name": "Reservoir",
+   "map": {
+    "x": 3,
+    "y": -5,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "102": {
+   "id": "twisting-passage",
+   "name": "Twisting Passage",
+   "map": {
+    "x": 2,
+    "y": -10,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "104": {
+   "id": "maze-104",
+   "name": "Maze",
+   "map": {
+    "x": -2,
+    "y": -2,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "106": {
+   "id": "chasm",
+   "name": "Chasm",
+   "map": {
+    "x": 1,
+    "y": -1,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "110": {
+   "id": "mirror-room-110",
+   "name": "Mirror Room",
+   "map": {
+    "x": 4,
+    "y": -12,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "111": {
+   "id": "dam-base",
+   "name": "Dam Base",
+   "map": {
+    "x": 3,
+    "y": -1,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "112": {
+   "id": "coal-mine-112",
+   "name": "Coal Mine",
+   "map": {
+    "x": 10,
+    "y": -19,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "117": {
+   "id": "strange-passage",
+   "name": "Strange Passage",
+   "map": {
+    "x": 3,
+    "y": 2,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "120": {
+   "id": "dam-lobby",
+   "name": "Dam Lobby",
+   "map": {
+    "x": 5,
+    "y": -5,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "122": {
+   "id": "gallery",
+   "name": "Gallery",
+   "map": {
+    "x": 2,
+    "y": 2,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "123": {
+   "id": "reservoir-south",
+   "name": "Reservoir South",
+   "map": {
+    "x": 3,
+    "y": -3,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "125": {
+   "id": "end-of-rainbow",
+   "name": "End of Rainbow",
+   "map": {
+    "x": 9,
+    "y": 5,
+    "layer": "surface"
+   },
+   "region": "wilds"
+  },
+  "127": {
+   "id": "troll-room",
+   "name": "The Troll Room",
+   "map": {
+    "x": 0,
+    "y": -2,
+    "layer": "underground"
+   },
+   "region": "underground"
+  },
+  "128": {
+   "id": "clearing-128",
+   "name": "Clearing",
+   "map": {
+    "x": 6,
+    "y": 0,
+    "layer": "surface"
+   },
+   "region": "forest"
+  },
+  "129": {
+   "id": "altar",
+   "name": "Altar",
+   "map": {
+    "x": 4,
+    "y": 4,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "130": {
+   "id": "east-west-passage",
+   "name": "East-West Passage",
+   "map": {
+    "x": 2,
+    "y": -2,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "134": {
+   "id": "maze-134",
+   "name": "Maze",
+   "map": {
+    "x": -3,
+    "y": -1,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "137": {
+   "id": "north-of-house",
+   "name": "North of House",
+   "map": {
+    "x": 2,
+    "y": -2,
+    "layer": "surface"
+   },
+   "region": "fields",
+   "caption": "The house's blind north wall; a path slips away into the trees."
+  },
+  "139": {
+   "id": "cold-passage",
+   "name": "Cold Passage",
+   "map": {
+    "x": 4,
+    "y": -14,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "141": {
+   "id": "dead-end-141",
+   "name": "Dead End",
+   "map": {
+    "x": 0,
+    "y": -4,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "143": {
+   "id": "dead-end-143",
+   "name": "Dead End",
+   "map": {
+    "x": 3,
+    "y": 0,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "145": {
+   "id": "winding-passage",
+   "name": "Winding Passage",
+   "map": {
+    "x": 1,
+    "y": 3,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "147": {
+   "id": "dead-end-147",
+   "name": "Dead End",
+   "map": {
+    "x": -3,
+    "y": -3,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "152": {
+   "id": "maze-152",
+   "name": "Maze",
+   "map": {
+    "x": -4,
+    "y": -1,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "153": {
+   "id": "dead-end-153",
+   "name": "Dead End",
+   "map": {
+    "x": -4,
+    "y": -5,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "155": {
+   "id": "sandy-cave",
+   "name": "Sandy Cave",
+   "map": {
+    "x": 16,
+    "y": -1,
+    "layer": "surface"
+   },
+   "region": "wilds"
+  },
+  "156": {
+   "id": "dead-end-156",
+   "name": "Dead End",
+   "map": {
+    "x": 6,
+    "y": -13,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "158": {
+   "id": "maze-158",
+   "name": "Maze",
+   "map": {
+    "x": -1,
+    "y": -2,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "160": {
+   "id": "clearing-160",
+   "name": "Clearing",
+   "map": {
+    "x": 0,
+    "y": -4,
+    "layer": "surface"
+   },
+   "region": "forest"
+  },
+  "161": {
+   "id": "maze-161",
+   "name": "Maze",
+   "map": {
+    "x": -2,
+    "y": -1,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "162": {
+   "id": "deep-canyon",
+   "name": "Deep Canyon",
+   "map": {
+    "x": 5,
+    "y": -1,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "166": {
+   "id": "white-cliffs-beach-166",
+   "name": "White Cliffs Beach",
+   "map": {
+    "x": 10,
+    "y": 0,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "167": {
+   "id": "forest-167",
+   "name": "Forest",
+   "map": {
+    "x": 6,
+    "y": -4,
+    "layer": "surface"
+   },
+   "region": "forest"
+  },
+  "170": {
+   "id": "maze-170",
+   "name": "Maze",
+   "map": {
+    "x": -1,
+    "y": 0,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "171": {
+   "id": "squeaky-room",
+   "name": "Squeaky Room",
+   "map": {
+    "x": 3,
+    "y": -16,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "173": {
+   "id": "coal-mine-173",
+   "name": "Coal Mine",
+   "map": {
+    "x": 6,
+    "y": -19,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "174": {
+   "id": "frigid-river-174",
+   "name": "Frigid River",
+   "map": null,
+   "region": "underground"
+  },
+  "175": {
+   "id": "north-south-passage",
+   "name": "North-South Passage",
+   "map": {
+    "x": 1,
+    "y": 1,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "176": {
+   "id": "cave-176",
+   "name": "Cave",
+   "map": {
+    "x": 6,
+    "y": 2,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "178": {
+   "id": "dam",
+   "name": "Dam",
+   "map": {
+    "x": 5,
+    "y": -3,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "182": {
+   "id": "frigid-river-182",
+   "name": "Frigid River",
+   "map": null,
+   "region": "underground"
+  },
+  "184": {
+   "id": "white-cliffs-beach-184",
+   "name": "White Cliffs Beach",
+   "map": {
+    "x": 10,
+    "y": -2,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "187": {
+   "id": "attic",
+   "name": "Attic",
+   "map": {
+    "x": 2.6,
+    "y": -0.9,
+    "layer": "surface"
+   },
+   "region": "house",
+   "dark": true
+  },
+  "188": {
+   "id": "mine-entrance",
+   "name": "Mine Entrance",
+   "map": {
+    "x": 2,
+    "y": -16,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "191": {
+   "id": "reservoir-north",
+   "name": "Reservoir North",
+   "map": {
+    "x": 3,
+    "y": -7,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "193": {
+   "id": "maze-193",
+   "name": "Maze",
+   "map": {
+    "x": -4,
+    "y": -2,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "202": {
+   "id": "on-the-rainbow",
+   "name": "On the Rainbow",
+   "map": {
+    "x": 11,
+    "y": 5,
+    "layer": "surface"
+   },
+   "region": "wilds"
+  },
+  "205": {
+   "id": "loud-room",
+   "name": "Loud Room",
+   "map": {
+    "x": 6,
+    "y": -2,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "209": {
+   "id": "south-of-house",
+   "name": "South of House",
+   "map": {
+    "x": 2,
+    "y": 2,
+    "layer": "surface"
+   },
+   "region": "fields",
+   "caption": "Boarded windows and quiet grass along the south wall."
+  },
+  "216": {
+   "id": "grating-room",
+   "name": "Grating Room",
+   "map": {
+    "x": -3,
+    "y": -4,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "218": {
+   "id": "maze-218",
+   "name": "Maze",
+   "map": {
+    "x": -1,
+    "y": -3,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "220": {
+   "id": "studio",
+   "name": "Studio",
+   "map": {
+    "x": 2,
+    "y": 0,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "221": {
+   "id": "forest-221",
+   "name": "Forest",
+   "map": {
+    "x": 2,
+    "y": 4,
+    "layer": "surface"
+   },
+   "region": "forest"
+  },
+  "224": {
+   "id": "maintenance-room",
+   "name": "Maintenance Room",
+   "map": {
+    "x": 7,
+    "y": -5,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "228": {
+   "id": "narrow-passage",
+   "name": "Narrow Passage",
+   "map": {
+    "x": 4,
+    "y": 0,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "235": {
+   "id": "bat-room",
+   "name": "Bat Room",
+   "map": {
+    "x": 3,
+    "y": -18,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "238": {
+   "id": "forest-path",
+   "name": "Forest Path",
+   "map": {
+    "x": 2,
+    "y": -4,
+    "layer": "surface"
+   },
+   "region": "forest"
+  },
+  "241": {
+   "id": "egyptian-room",
+   "name": "Egyptian Room",
+   "map": {
+    "x": 3,
+    "y": 1,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "244": {
+   "id": "stone-barrow",
+   "name": "Stone Barrow",
+   "map": {
+    "x": -2,
+    "y": 2,
+    "layer": "surface"
+   },
+   "region": "wilds"
+  },
+  "245": {
+   "id": "shaft-room",
+   "name": "Shaft Room",
+   "map": {
+    "x": 5,
+    "y": -18,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "247": {
+   "id": "east-of-chasm",
+   "name": "East of Chasm",
+   "map": {
+    "x": 0,
+    "y": 2,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  },
+  "249": {
+   "id": "drafty-room",
+   "name": "Drafty Room",
+   "map": {
+    "x": 2,
+    "y": -15,
+    "layer": "underground"
+   },
+   "auto": true,
+   "region": "underground"
+  }
+ },
+ "objects": {
+  "230": {
+   "id": "mailbox",
+   "name": "small mailbox",
+   "kind": "container",
+   "art": "objects/mailbox.svg",
+   "caption": "A dented tin mailbox on a post. The flag is down."
+  },
+  "76": {
+   "id": "leaflet",
+   "name": "leaflet",
+   "kind": "item",
+   "art": "objects/leaflet.svg",
+   "caption": "A folded leaflet, printed in a hurry and in earnest."
+  },
+  "121": {
+   "id": "front-door",
+   "name": "door",
+   "kind": "door",
+   "title": "Front door",
+   "hidden": true
+  },
+  "65": {
+   "id": "white-house",
+   "name": "white house",
+   "kind": "scenery",
+   "hidden": true
+  },
+  "243": {
+   "id": "kitchen-window",
+   "name": "kitchen window",
+   "kind": "door",
+   "hidden": true
+  },
+  "169": {
+   "id": "kitchen-table",
+   "name": "kitchen table",
+   "kind": "container",
+   "caption": "Scrubbed pine, with a sack and a bottle on it."
+  },
+  "99": {
+   "id": "sack",
+   "name": "brown sack",
+   "kind": "container",
+   "art": "objects/sack.svg",
+   "caption": "An elongated paper sack. Something in it smells of hot peppers."
+  },
+  "138": {
+   "id": "bottle",
+   "name": "glass bottle",
+   "kind": "container",
+   "art": "objects/bottle.svg",
+   "caption": "A clear bottle with a stopper."
+  },
+  "186": {
+   "id": "water",
+   "name": "quantity of water",
+   "kind": "item",
+   "title": "Water"
+  },
+  "14": {
+   "id": "lunch",
+   "name": "lunch",
+   "kind": "item",
+   "art": "objects/lunch.svg"
+  },
+  "217": {
+   "id": "garlic",
+   "name": "clove of garlic",
+   "kind": "item",
+   "art": "objects/garlic.svg"
+  },
+  "146": {
+   "id": "lantern",
+   "name": "brass lantern",
+   "kind": "item",
+   "art": "objects/lantern.svg",
+   "caption": "Battery-powered, brass, dependable. For now.",
+   "variants": [
+    {
+     "when": {
+      "attr": [
+       "lantern",
+       19
+      ]
+     },
+     "art": "objects/lantern-lit.svg",
+     "caption": "Lit, and throwing a warm circle around you."
+    }
+   ]
+  },
+  "227": {
+   "id": "sword",
+   "name": "sword",
+   "kind": "item",
+   "art": "objects/sword.svg",
+   "caption": "An elvish blade of great age. It glows faintly blue when danger is near."
+  },
+  "55": {
+   "id": "rug",
+   "name": "carpet",
+   "kind": "scenery",
+   "title": "Oriental rug",
+   "caption": "A large, heavy rug. It sits a little high in the middle."
+  },
+  "240": {
+   "id": "trap-door",
+   "name": "trap door",
+   "kind": "door",
+   "title": "Trap door"
+  },
+  "197": {
+   "id": "trophy-case",
+   "name": "trophy case",
+   "kind": "container",
+   "art": "objects/trophy-case.svg",
+   "caption": "Glass-fronted and empty. It looks made to be filled."
+  },
+  "100": {
+   "id": "wooden-door",
+   "name": "wooden door",
+   "kind": "door",
+   "title": "Wooden door",
+   "caption": "Gothic lettering, nailed shut."
+  },
+  "58": {
+   "id": "rope",
+   "name": "rope",
+   "kind": "item",
+   "art": "objects/rope.svg"
+  },
+  "165": {
+   "id": "knife",
+   "name": "nasty knife",
+   "kind": "item"
+  },
+  "150": {
+   "id": "troll",
+   "name": "troll",
+   "kind": "creature",
+   "art": "creatures/troll.svg",
+   "caption": "A brutish troll blocking the way, axe in hand.",
+   "stats": [
+    {
+     "label": "Strength",
+     "source": {
+      "prop": 7,
+      "signed": true
+     },
+     "max": 2,
+     "hint": "Wounds reduce it; at zero the troll is out of the fight."
+    }
+   ]
+  },
+  "36": {
+   "id": "axe",
+   "name": "bloody axe",
+   "kind": "item",
+   "title": "Bloody axe"
+  },
+  "164": {
+   "id": "thief",
+   "name": "thief",
+   "kind": "creature",
+   "art": "creatures/thief.svg",
+   "caption": "A lean figure with a bag and a long stiletto, watching you more than you'd like.",
+   "stats": [
+    {
+     "label": "Strength",
+     "source": {
+      "prop": 7,
+      "signed": true
+     },
+     "max": 5
+    }
+   ]
+  },
+  "199": {
+   "id": "cyclops",
+   "name": "cyclops",
+   "kind": "creature",
+   "art": "creatures/cyclops.svg",
+   "caption": "A one-eyed giant with an appetite."
+  },
+  "70": {
+   "id": "bat",
+   "name": "bat",
+   "kind": "creature",
+   "art": "creatures/bat.svg"
+  },
+  "211": {
+   "id": "ghosts",
+   "name": "number of ghosts",
+   "kind": "creature",
+   "title": "Spirits"
+  },
+  "105": {
+   "id": "egg",
+   "name": "jewel-encrusted egg",
+   "kind": "treasure",
+   "art": "objects/egg.svg"
+  },
+  "135": {
+   "id": "nest",
+   "name": "bird's nest",
+   "kind": "container"
+  },
+  "1": {
+   "id": "forest",
+   "name": "forest",
+   "kind": "scenery",
+   "hidden": true
+  },
+  "43": {
+   "id": "chimney",
+   "name": "chimney",
+   "kind": "scenery",
+   "hidden": true
+  },
+  "29": {
+   "id": "grating",
+   "name": "grating",
+   "kind": "scenery",
+   "hidden": true
+  },
+  "107": {
+   "id": "tree",
+   "name": "tree",
+   "kind": "scenery",
+   "hidden": true
+  },
+  "177": {
+   "id": "stairs",
+   "name": "stairs",
+   "kind": "scenery",
+   "hidden": true
+  },
+  "213": {
+   "id": "boarded-window",
+   "name": "boarded window",
+   "kind": "scenery",
+   "hidden": true
+  },
+  "77": {
+   "id": "board",
+   "name": "board",
+   "kind": "scenery",
+   "hidden": true
+  },
+  "98": {
+   "id": "cliff",
+   "name": "cliff",
+   "kind": "scenery",
+   "hidden": true
+  },
+  "226": {
+   "id": "river",
+   "name": "river",
+   "kind": "scenery",
+   "hidden": true
+  },
+  "59": {
+   "id": "rainbow",
+   "name": "rainbow",
+   "kind": "scenery",
+   "hidden": true
+  }
+ },
+ "hints": {
+  "sections": [
+   {
+    "id": "house",
+    "title": "The White House",
+    "questions": [
+     {
+      "id": "into-house",
+      "q": "How do I get into the house?",
+      "when": {
+       "visited": "west-of-house"
+      },
+      "done": {
+       "visited": "kitchen"
+      },
+      "clues": [
+       "Gur sebag qbbe vf abg gur bayl jnl va.",
+       "Jnyx nyy gur jnl nebhaq gur ubhfr naq rknzvar jung lbh svaq.",
+       "Oruvaq gur ubhfr, bar jvaqbj vf abg dhvgr pybfrq.",
+       "Oruvaq Ubhfr: BCRA JVAQBJ, gura JRFG."
+      ]
+     },
+     {
+      "id": "leaflet",
+      "q": "Is the leaflet important?",
+      "when": {
+       "seen": "leaflet"
+      },
+      "clues": [
+       "Ernq vg.",
+       "Vg'f n jrypbzr abgr naq abguvat zber. Gnxr vg be yrnir vg."
+      ]
+     },
+     {
+      "id": "light",
+      "q": "Is there anything in the house I should take?",
+      "when": {
+       "visited": "living-room"
+      },
+      "done": {
+       "carrying": "lantern"
+      },
+      "clues": [
+       "Lbh'yy or tbvat fbzrjurer qnex orsber ybat.",
+       "Fbzrguvat oenff va gur yvivat ebbz tvirf yvtug.",
+       "GNXR YNAGREA. Ghea vg ba bayl jura lbh arrq vg: GHEA BA YNZC."
+      ]
+     },
+     {
+      "id": "down",
+      "q": "Where does the adventure go from here?",
+      "when": {
+       "visited": "living-room"
+      },
+      "done": {
+       "visited": "cellar"
+      },
+      "clues": [
+       "Qbjajneq.",
+       "Gur eht va gur yvivat ebbz fvgf n yvggyr uvtu va gur zvqqyr.",
+       "ZBIR EHT erirnyf n genc qbbe.",
+       "BCRA GENC QBBE, yvtug lbhe ynzc, naq tb QBJA."
+      ]
+     },
+     {
+      "id": "case",
+      "q": "What is the trophy case for?",
+      "when": {
+       "seen": "trophy-case"
+      },
+      "clues": [
+       "Vg vf rzcgl sbe n ernfba.",
+       "Gernfherf lbh svaq fpber cbvagf jura lbh chg gurz va gur pnfr.",
+       "Svyyvat gur pnfr vf ubj lbh jva gur tnzr."
+      ]
+     }
+    ]
+   },
+   {
+    "id": "forest",
+    "title": "The Forest",
+    "questions": [
+     {
+      "id": "tree",
+      "q": "Is there anything in the forest worth finding?",
+      "when": {
+       "visited": "forest-path"
+      },
+      "done": {
+       "seen": "egg"
+      },
+      "clues": [
+       "Ybbx hc.",
+       "Gur sberfg cngu unf bar pyvzonoyr gerr.",
+       "PYVZO GERR. Unaqyr jung lbh svaq gurer tragyl: lbh pna'g bcra vg lbhefrys jvgubhg oernxvat vg."
+      ]
+     }
+    ]
+   },
+   {
+    "id": "troll",
+    "title": "The Troll",
+    "questions": [
+     {
+      "id": "troll",
+      "q": "The troll won't let me past. What do I do?",
+      "when": {
+       "seen": "troll"
+      },
+      "done": {
+       "not": {
+        "in": [
+         "troll",
+         "troll-room"
+        ]
+       }
+      },
+      "clues": [
+       "Gurer'f ab gnyxvat lbhe jnl cnfg uvz.",
+       "Lbh arrq n jrncba, naq gurer'f n tbbq bar va gur ubhfr.",
+       "NGGNPX GEBYY JVGU FJBEQ, nf znal gvzrf nf vg gnxrf. Svtugf ner enaqbz: fnir svefg."
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""One-off: assemble packs/zork1/pack.json from the layout draft plus curated entries.
+After this first run the pack is edited by hand; rerun only to rebuild from scratch.
+    python3 tools/build-zork1-pack.py private/rooms-draft.json > packs/zork1/pack.json
+"""
+import codecs, json, sys
+
+draft = json.load(open(sys.argv[1]))
+rot = lambda s: codecs.encode(s, "rot13")
+
+SURFACE_HOUSE = {"27", "75", "187"}
+UNDER_CURATED = {"33", "127"}
+curated_rooms = {
+    "64": {"region": "fields", "art": "rooms/west-of-house.svg",
+           "caption": "Open grass, a shuttered white house, and the forest pressing close behind."},
+    "137": {"region": "fields", "caption": "The house's blind north wall; a path slips away into the trees."},
+    "209": {"region": "fields", "caption": "Boarded windows and quiet grass along the south wall."},
+    "85": {"region": "fields", "caption": "The back of the house, where one window doesn't sit quite flush."},
+    "27": {"region": "house", "caption": "A kitchen left as if someone stepped out a moment ago."},
+    "75": {"region": "house", "caption": "Odd furniture, a heavy rug, and a case built to be filled."},
+    "187": {"region": "house", "dark": True},
+    "33": {"region": "underground", "dark": True},
+}
+rooms = {}
+for k, r in draft.items():
+    entry = {"id": r["id"], "name": r["name"]}
+    if r["map"]:
+        entry["map"] = r["map"]
+    else:
+        entry["map"] = None
+    layer = (r["map"] or {}).get("layer")
+    if layer == "underground" and k not in UNDER_CURATED:
+        entry["auto"] = True
+    if k in curated_rooms:
+        entry.update(curated_rooms[k])
+    elif layer == "surface":
+        entry.setdefault("region", "forest" if r["name"] in ("Forest", "Forest Path", "Clearing", "Up a Tree") else "wilds")
+    else:
+        entry.setdefault("region", "underground")
+    rooms[k] = entry
+
+O = lambda id, name, kind, **kw: (id, dict(id=id, name=name, kind=kind, **kw))
+objects = dict([
+    ("230",) + O("mailbox", "small mailbox", "container", art="objects/mailbox.svg",
+                 caption="A dented tin mailbox on a post. The flag is down.")[1:],
+    ("76",) + O("leaflet", "leaflet", "item", art="objects/leaflet.svg",
+                caption="A folded leaflet, printed in a hurry and in earnest.")[1:],
+    ("121",) + O("front-door", "door", "door", title="Front door", hidden=True)[1:],
+    ("65",) + O("white-house", "white house", "scenery", hidden=True)[1:],
+    ("243",) + O("kitchen-window", "kitchen window", "door", hidden=True)[1:],
+    ("169",) + O("kitchen-table", "kitchen table", "container", caption="Scrubbed pine, with a sack and a bottle on it.")[1:],
+    ("99",) + O("sack", "brown sack", "container", art="objects/sack.svg", caption="An elongated paper sack. Something in it smells of hot peppers.")[1:],
+    ("138",) + O("bottle", "glass bottle", "container", art="objects/bottle.svg", caption="A clear bottle with a stopper.")[1:],
+    ("186",) + O("water", "quantity of water", "item", title="Water")[1:],
+    ("14",) + O("lunch", "lunch", "item", art="objects/lunch.svg")[1:],
+    ("217",) + O("garlic", "clove of garlic", "item", art="objects/garlic.svg")[1:],
+    ("146",) + O("lantern", "brass lantern", "item", art="objects/lantern.svg",
+                 caption="Battery-powered, brass, dependable. For now.",
+                 variants=[{"when": {"attr": ["lantern", 19]}, "art": "objects/lantern-lit.svg", "caption": "Lit, and throwing a warm circle around you."}])[1:],
+    ("227",) + O("sword", "sword", "item", art="objects/sword.svg",
+                 caption="An elvish blade of great age. It glows faintly blue when danger is near.")[1:],
+    ("55",) + O("rug", "carpet", "scenery", title="Oriental rug", caption="A large, heavy rug. It sits a little high in the middle.")[1:],
+    ("240",) + O("trap-door", "trap door", "door", title="Trap door")[1:],
+    ("197",) + O("trophy-case", "trophy case", "container", art="objects/trophy-case.svg",
+                 caption="Glass-fronted and empty. It looks made to be filled.")[1:],
+    ("100",) + O("wooden-door", "wooden door", "door", title="Wooden door", caption="Gothic lettering, nailed shut.")[1:],
+    ("58",) + O("rope", "rope", "item", art="objects/rope.svg")[1:],
+    ("165",) + O("knife", "nasty knife", "item")[1:],
+    ("150",) + O("troll", "troll", "creature", art="creatures/troll.svg",
+                 caption="A brutish troll blocking the way, axe in hand.",
+                 stats=[{"label": "Strength", "source": {"prop": 7, "signed": True}, "max": 2,
+                         "hint": "Wounds reduce it; at zero the troll is out of the fight."}])[1:],
+    ("36",) + O("axe", "bloody axe", "item", title="Bloody axe")[1:],
+    ("164",) + O("thief", "thief", "creature", art="creatures/thief.svg",
+                 caption="A lean figure with a bag and a long stiletto, watching you more than you'd like.",
+                 stats=[{"label": "Strength", "source": {"prop": 7, "signed": True}, "max": 5}])[1:],
+    ("199",) + O("cyclops", "cyclops", "creature", art="creatures/cyclops.svg",
+                 caption="A one-eyed giant with an appetite.")[1:],
+    ("70",) + O("bat", "bat", "creature", art="creatures/bat.svg")[1:],
+    ("211",) + O("ghosts", "number of ghosts", "creature", title="Spirits")[1:],
+    ("105",) + O("egg", "jewel-encrusted egg", "treasure", art="objects/egg.svg")[1:],
+    ("135",) + O("nest", "bird's nest", "container")[1:],
+    ("5000",) + O("_unused", "_", "item")[1:],
+])
+del objects["5000"]
+# Global and local-global scenery the game never lists in a room.
+for n, name in [("1", "forest"), ("43", "chimney"), ("29", "grating"), ("107", "tree"), ("177", "stairs"),
+                ("213", "boarded window"), ("77", "board"), ("98", "cliff"), ("226", "river"), ("59", "rainbow")]:
+    objects.setdefault(n, {"id": name.replace(" ", "-"), "name": name, "kind": "scenery", "hidden": True})
+
+hints = {"sections": [
+    {"id": "house", "title": "The White House", "questions": [
+        {"id": "into-house", "q": "How do I get into the house?",
+         "when": {"visited": "west-of-house"}, "done": {"visited": "kitchen"},
+         "clues": ["The front door is not the only way in.",
+                   "Walk all the way around the house and examine what you find.",
+                   "Behind the house, one window is not quite closed.",
+                   "Behind House: OPEN WINDOW, then WEST."]},
+        {"id": "leaflet", "q": "Is the leaflet important?",
+         "when": {"seen": "leaflet"},
+         "clues": ["Read it.", "It's a welcome note and nothing more. Take it or leave it."]},
+        {"id": "light", "q": "Is there anything in the house I should take?",
+         "when": {"visited": "living-room"}, "done": {"carrying": "lantern"},
+         "clues": ["You'll be going somewhere dark before long.",
+                   "Something brass in the living room gives light.",
+                   "TAKE LANTERN. Turn it on only when you need it: TURN ON LAMP."]},
+        {"id": "down", "q": "Where does the adventure go from here?",
+         "when": {"visited": "living-room"}, "done": {"visited": "cellar"},
+         "clues": ["Downward.",
+                   "The rug in the living room sits a little high in the middle.",
+                   "MOVE RUG reveals a trap door.",
+                   "OPEN TRAP DOOR, light your lamp, and go DOWN."]},
+        {"id": "case", "q": "What is the trophy case for?",
+         "when": {"seen": "trophy-case"},
+         "clues": ["It is empty for a reason.",
+                   "Treasures you find score points when you put them in the case.",
+                   "Filling the case is how you win the game."]},
+    ]},
+    {"id": "forest", "title": "The Forest", "questions": [
+        {"id": "tree", "q": "Is there anything in the forest worth finding?",
+         "when": {"visited": "forest-path"}, "done": {"seen": "egg"},
+         "clues": ["Look up.", "The forest path has one climbable tree.",
+                   "CLIMB TREE. Handle what you find there gently: you can't open it yourself without breaking it."]},
+    ]},
+    {"id": "troll", "title": "The Troll", "questions": [
+        {"id": "troll", "q": "The troll won't let me past. What do I do?",
+         "when": {"seen": "troll"}, "done": {"not": {"in": ["troll", "troll-room"]}},
+         "clues": ["There's no talking your way past him.",
+                   "You need a weapon, and there's a good one in the house.",
+                   "ATTACK TROLL WITH SWORD, as many times as it takes. Fights are random: save first."]},
+    ]},
+]}
+for sec in hints["sections"]:
+    for q in sec["questions"]:
+        q["clues"] = [rot(c) for c in q["clues"]]
+
+pack = {
+    "format": "mif-pack/1",
+    "id": "zork1",
+    "title": "Zork I",
+    "subtitle": "The Great Underground Empire",
+    "story": {"file": "zork1.z3", "source": "bundled", "release": 119, "serial": "880429",
+              "licence": "MIT (Microsoft, 2025-11-20)"},
+    "screen": {"cols": 100, "rows": 40},
+    "memory": {
+        "player": 44,
+        "location": {"global": 0},
+        "score": {"global": 1}, "maxScore": 350,
+        "moves": {"global": 2},
+        "roomsParent": 39,
+        "exits": {"format": "zil-v3", "openAttr": 11,
+                  "props": {"31": "n", "30": "e", "29": "w", "28": "s", "27": "ne", "26": "nw", "25": "se",
+                            "24": "sw", "23": "u", "22": "d", "21": "in", "20": "out", "19": "land"}},
+        "attrs": {"visited": 3, "open": 11, "container": 18, "creature": 30, "takeable": 17,
+                  "scenery": 14, "invisible": 7, "lightSource": 31, "lit": 19, "weapon": 29},
+        "ignoreParents": [48, 61],
+    },
+    "regions": {
+        "fields": {"name": "Fields", "tint": "#9fbf7a"},
+        "house": {"name": "The White House", "tint": "#e8dcc0"},
+        "forest": {"name": "Forest", "tint": "#5e8a5a"},
+        "wilds": {"name": "Wilderness", "tint": "#b49a6a"},
+        "underground": {"name": "Great Underground Empire", "tint": "#8c7fb0"},
+    },
+    "layers": {
+        "surface": {"name": "Above Ground", "decor": [{"type": "house", "x": 2.1, "y": -0.3, "w": 2.6, "h": 2.0}]},
+        "underground": {"name": "Underground"},
+    },
+    "artBase": "art/",
+    "rooms": rooms,
+    "objects": objects,
+    "hints": hints,
+}
+print(json.dumps(pack, indent=1))
