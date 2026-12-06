@@ -37,9 +37,7 @@ export function DisplaySettings() {
           </div>
         </div>
         <p class="row-note">{sys.note}{sys.fidelity !== 'exact' ? ' The typeface is a stand-in for the real one.' : ''} Some games adapt to the machine they start on: restart to see it.</p>
-        {(sys.chrome === 'crt' || sys.chrome === 'border') && (
-          <label class="row check"><input type="checkbox" checked={s.crt} onChange={e => setSetting('crt', (e.target as HTMLInputElement).checked)} /><span>Screen glow and scan lines</span></label>
-        )}
+        <label class="row check"><input type="checkbox" checked={s.scanlines} onChange={e => setSetting('scanlines', (e.target as HTMLInputElement).checked)} /><span>Scan lines and screen glow</span></label>
       </>}
     </div>
   )

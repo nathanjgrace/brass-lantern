@@ -12,12 +12,12 @@ export type Settings = {
   suggestions: boolean
   /** Draw exits the player has not tried on the map. null = the pack's default. */
   mapExits: boolean | null
-  /** CRT glow and scanlines in the classic display. */
-  crt: boolean
+  /** Scan lines and phosphor glow in the original display. Off unless the player asks for them. */
+  scanlines: boolean
   textScale: number
 }
 
-const DEFAULTS: Settings = { display: 'modern', system: 'amiga', theme: 'auto', suggestions: false, mapExits: null, crt: true, textScale: 1 }
+const DEFAULTS: Settings = { display: 'modern', system: 'amiga', theme: 'auto', suggestions: false, mapExits: null, scanlines: false, textScale: 1 }
 
 function load<T>(key: string, fallback: T): T {
   try { const s = localStorage.getItem(key); return s ? { ...fallback, ...JSON.parse(s) } : fallback } catch { return fallback }

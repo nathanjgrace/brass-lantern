@@ -30,6 +30,8 @@ export type Snapshot = { vm: any; screen: any }
 export type StoryHooks = Partial<OteEvents> & {
   /** Called whenever the game stops for input, after all output of the turn. */
   turn?(req: InputRequest, z: ZMem, snap: Snapshot | null, story: Story): void
+  /** Text printed in the lower window, with the attributes Glk does not carry (bold, colour). */
+  lower?(text: string, attrs: { bold: boolean; italic: boolean; rev: boolean; fg?: number; bg?: number }): void
   /** The game cleared its lower window (a page break in the story). */
   cleared?(): void
 }
@@ -164,7 +166,11 @@ export class Story {
       }
     })
     wrap('_print', (orig, text: string) => {
-      if (!vm.io.streams[3].length && vm.io.currentwin && vm.upperwin) s.put(text)
+      if (!vm.io.streams[3].length) {
+        if (vm.io.currentwin && vm.upperwin) s.put(text)
+        else if (!vm.io.currentwin && vm.io.streams[1] && !this.settling)
+          this.hooks.lower?.(text.replace(/\r/g, '\n'), { bold: !!vm.io.bold, italic: !!vm.io.italic, rev: !!vm.io.reverse, fg: s.fg, bg: s.bg })
+      }
       orig(text)
     })
   }

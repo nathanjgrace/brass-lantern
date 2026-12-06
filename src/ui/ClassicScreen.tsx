@@ -2,7 +2,7 @@
 // own map) above its scrolling text, in the look of a chosen machine. Also used inside the
 // modern interface whenever the game takes over the whole screen (title pages, set-up menus).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
-import type { GameController } from './controller.ts'
+import type { GameController, RawLine } from './controller.ts'
 import type { Cell } from '../engine/screen.ts'
 import type { System } from './systems.ts'
 import { settings } from './store.ts'
@@ -106,23 +106,24 @@ export function ClassicScreen({ ctl, system, inline }: { ctl: GameController; sy
   const lines = useMemo(() => {
     let from = 0
     entries.forEach((e, i) => { if (e.pageBreak) from = i })
-    const out: { text: string; cmd?: string }[] = []
-    let prompt = '>'
+    const out: { text: RawLine; cmd?: string; cmdFg?: number }[] = []
+    let prompt = '>', inputFg: number | undefined
     for (let i = from; i < entries.length; i++) {
       const e = entries[i]
-      if (e.command !== undefined && i > from) out.push({ text: prompt, cmd: e.command })
+      if (e.command !== undefined && i > from) out.push({ text: prompt, cmd: e.command, cmdFg: inputFg })
       for (const t of e.raw) out.push({ text: t })
       if (e.note) out.push({ text: `[${e.note}]` })
       if (e.raw.length || e.note) out.push({ text: '' })
       prompt = e.prompt || '>'
+      inputFg = e.inputFg
     }
-    return { out, prompt }
+    return { out, prompt, inputFg }
   }, [entries])
 
   const mono = !!system.mono || !!inline
   const pageBg = !mono && screen?.pageBg !== undefined ? hex(screen.pageBg) : system.bg
   const pageFg = !mono && screen?.pageFg !== undefined ? hex(screen.pageFg) : system.fg
-  const crt = settings.value.crt && !inline && (system.chrome === 'crt' || system.chrome === 'border')
+  const crt = settings.value.scanlines && !inline
   const title = ctl.pack.title
 
   const status = v3 && s ? (
@@ -143,11 +144,24 @@ export function ClassicScreen({ ctl, system, inline }: { ctl: GameController; sy
         </div>
       )}
       <div class="c-lower" ref={scroller}>
-        {lines.out.map((l, i) => <div class="c-line" key={i}>{l.text}{l.cmd !== undefined && <span class="c-cmd">{l.cmd}</span>}{!l.text && l.cmd === undefined ? ' ' : ''}</div>)}
+        {lines.out.map((l, i) => (
+          <div class="c-line" key={i}>
+            {typeof l.text === 'string' ? l.text : l.text.map((r, k) => {
+              const fg = !mono && r.fg !== undefined ? hex(r.fg) : undefined, bg = !mono && r.bg !== undefined ? hex(r.bg) : undefined
+              const st: any = {}
+              if (r.r) { st.background = fg || 'var(--c-fg)'; st.color = bg || 'var(--c-bg)' } else { if (fg) st.color = fg; if (bg && bg !== pageBg) st.background = bg }
+              if (r.b) st.fontWeight = 700
+              if (r.i) st.fontStyle = 'italic'
+              return <span style={st} key={k}>{r.t}</span>
+            })}
+            {l.cmd !== undefined && <span class="c-cmd" style={!mono && l.cmdFg !== undefined ? { color: hex(l.cmdFg) } : undefined}>{l.cmd}</span>}
+            {!l.text.length && l.cmd === undefined ? '\u00a0' : ''}
+          </div>
+        ))}
         {waiting?.type === 'line' && (
           <div class="c-line c-inputline">
             <span>{lines.prompt}</span>
-            <input ref={input} class="c-input" value={draft} autocomplete="off" autocapitalize="off" spellcheck={false} aria-label="Command"
+            <input ref={input} class="c-input" style={!mono && lines.inputFg !== undefined ? { color: hex(lines.inputFg) } : undefined} value={draft} autocomplete="off" autocapitalize="off" spellcheck={false} aria-label="Command"
               onInput={e => { ctl.draft.value = (e.target as HTMLInputElement).value }}
               onKeyDown={e => {
                 if (e.key === 'Enter') { e.preventDefault(); const v = ctl.draft.value; ctl.draft.value = ''; ctl.submit(v) }

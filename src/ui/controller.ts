@@ -28,9 +28,13 @@ export type Entry = {
   prompt?: string
   /** The game cleared its window before this output. */
   pageBreak?: boolean
-  /** Exactly what the game printed, blank lines and all, for the classic display. */
-  raw: string[]
+  /** Exactly what the game printed, blank lines and all, with bold and colour, for the original display. */
+  raw: RawLine[]
+  /** The colour the game set for typing when it asked for input (Beyond Zork types in cyan on the Amiga). */
+  inputFg?: number
 }
+export type RawRun = { t: string; b?: boolean; i?: boolean; r?: boolean; fg?: number; bg?: number }
+export type RawLine = string | RawRun[]
 export type Location = { room: number; name: string; paras: string[] }
 export type SaveMeta = { key: string; name: string; when: number; room: string; moves?: number; score?: number; hints: number; auto?: boolean }
 type SaveData = { meta: SaveMeta; snap: Snapshot; tracker: any; entries: Entry[]; location: Location | null; revealed: Record<string, number> }
@@ -61,17 +65,21 @@ function tidy(paras: Para[]): Line[] {
   return out.map(l => ({ ...l, text: l.style === 'preformatted' ? l.text.replace(/\s+$/, '') : l.text.trim() })).filter(l => l.text.trim())
 }
 
-/** The game's output line for line, minus the echoed command and the final prompt. */
-function rawLines(paras: Para[]): string[] {
-  const out: string[] = []
-  for (const p of paras) {
-    const text = p.runs.filter(r => r.style !== 'input').map(r => r.text).join('')
-    if (p.append && out.length) out[out.length - 1] += text
-    else out.push(text)
+/** The game's output line for line, minus the final prompt, keeping each run's attributes. */
+function rawLines(runs: RawRun[]): RawRun[][] {
+  const out: RawRun[][] = [[]]
+  for (const r of runs) {
+    const parts = r.t.split('\n')
+    parts.forEach((t, k) => {
+      if (k) out.push([])
+      if (t) out[out.length - 1].push({ ...r, t })
+    })
   }
-  while (out.length && !out[0].trim()) out.shift()
-  if (out.length && />\s*$/.test(out[out.length - 1])) out.pop()
-  while (out.length && !out[out.length - 1].trim()) out.pop()
+  const text = (l: RawRun[]) => l.map(r => r.t).join('')
+  while (out.length && !text(out[0]).trim()) out.shift()
+  while (out.length && !text(out[out.length - 1]).trim()) out.pop()
+  if (out.length && />\s*$/.test(text(out[out.length - 1]))) out.pop()
+  while (out.length && !text(out[out.length - 1]).trim()) out.pop()
   return out
 }
 
@@ -98,6 +106,7 @@ export class GameController {
   readonly history: string[] = []
 
   private pending: Para[] = []
+  private pendingRuns: RawRun[] = []
   private nextId = 1
   private lastCommand: string | undefined
   private lastScore: number | undefined
@@ -138,11 +147,13 @@ export class GameController {
 
   private boot(snap?: Snapshot) {
     this.pending = []
+    this.pendingRuns = []
     this.lastCommand = undefined
     this.pageBreak = false
     this.waiting.value = null
     new Story(this.bytes, {
       text: (_w, paras) => { this.pending.push(...paras) },
+      lower: (t, a) => { this.pendingRuns.push({ t, b: a.bold || undefined, i: a.italic || undefined, r: a.rev || undefined, fg: a.fg, bg: a.bg }) },
       cleared: () => { this.pageBreak = true },
       turn: (req, z, s, story) => { this.story = story; this.onTurn(req, z, s) },
       fileprompt: r => { this.filePrompt.value = r },
@@ -170,8 +181,9 @@ export class GameController {
     const been = new Set(this.tracker.visited)
     const s = snapshot(z, this.idx, this.tracker)
     let paras = tidy(this.pending)
-    const raw = rawLines(this.pending)
+    const raw = rawLines(this.pendingRuns)
     this.pending = []
+    this.pendingRuns = []
 
     // The prompt the game is showing (">" or a question) is not story text.
     let prompt: string | undefined
@@ -229,7 +241,8 @@ export class GameController {
     if (s.score !== undefined && this.lastScore !== undefined && s.score !== this.lastScore) delta = s.score - this.lastScore
     this.lastScore = s.score
 
-    const entry: Entry = { id: this.nextId++, command: this.lastCommand, paras, raw, prompt, moved, scoreDelta: delta, pageBreak: this.pageBreak || undefined }
+    const entry: Entry = { id: this.nextId++, command: this.lastCommand, paras, raw, prompt, moved, scoreDelta: delta, pageBreak: this.pageBreak || undefined,
+      inputFg: this.story.screen.fg }
     this.lastCommand = undefined
     this.pageBreak = false
 
