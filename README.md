@@ -13,7 +13,7 @@ Node lives in `.tools/` (not committed). From this folder:
 export PATH=$PWD/.tools/node-v26.14.0-linux-x64/bin:$PATH
 npm install
 npm run dev                       # http://<box>:5180/?game=zork1
-node --test test/                 # headless play-throughs of both games
+npm test                          # headless play-throughs of both games
 npm run check                     # TypeScript
 PLAYWRIGHT_BROWSERS_PATH=.tools/pw node tools/shot.mjs out.png zork1 "open mailbox;n"
 ```
