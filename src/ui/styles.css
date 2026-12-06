@@ -314,6 +314,9 @@ kbd { font: 500 11px var(--sans); color: var(--muted); border: 1px solid var(--l
 .c-inputline { display: flex; }
 .c-input { flex: 1; min-width: 0; margin-left: 1ch; background: none; border: 0; outline: 0; padding: 0; color: inherit; font: inherit; text-transform: inherit; caret-shape: block; caret-color: currentColor; }
 .c-cursor { display: inline-block; width: 1ch; height: 1lh; background: currentColor; vertical-align: bottom; animation: blink 1.1s steps(1) infinite; }
+/* The C64 and Amiga faces draw scan lines inside each letter unless told not to. */
+.c-screen { font-variation-settings: 'BLED' 0, 'SCAN' 100; }
+.c-screen.c-crt { font-variation-settings: 'BLED' 0, 'SCAN' 0; }
 .c-crt { text-shadow: 0 0 .35em var(--c-glow); border-radius: 1.2vmin; }
 .chrome-crt .c-window { padding: 2.2vmin 2.6vmin; background: var(--c-bg, #000); border-radius: 3vmin; box-shadow: inset 0 0 6vmin rgba(0,0,0,.7), 0 0 0 1.4vmin color-mix(in srgb, var(--surround) 70%, #000); }
 .chrome-crt .c-window { background: #050607; }
