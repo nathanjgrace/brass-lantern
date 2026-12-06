@@ -36,8 +36,8 @@ export type RoomInfo = {
   scene?: SceneRecipe
   /** One line of flavour for the scene card, written fresh (never the game's own text). */
   caption?: string
-  /** Layout came from tools/bootstrap-pack.ts and has not been curated. */
-  auto?: boolean
+  /** Pictures for particular states of the room (the rug moved, the door open); first match wins. */
+  variants?: { when: Condition; art: string }[]
   dark?: boolean
 }
 
@@ -123,6 +123,8 @@ export type Pack = {
   rooms: Record<string, RoomInfo>
   objects: Record<string, ObjectInfo>
   hints?: { sections: HintSection[] }
+  /** Pictures for rooms the game names only when it generates them, by displayed name. */
+  nameArt?: Record<string, string>
   /** Where artwork lives, relative to the pack. */
   artBase?: string
 }

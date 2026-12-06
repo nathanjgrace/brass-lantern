@@ -5,6 +5,7 @@ const P: Record<string, string> = {
   menu: 'M4 7h16M4 12h16M4 17h16',
   expand: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
   close: 'M6 6l12 12M18 6L6 18',
+  centre: 'M12 3v4M12 17v4M3 12h4M17 12h4M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
   enter: 'M20 5v7a3 3 0 0 1-3 3H6m0 0l4-4m-4 4l4 4',
   eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
   check: 'M5 12l5 5L20 7',

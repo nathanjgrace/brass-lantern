@@ -3,7 +3,7 @@
 // out of and arrives on the side you walk in from. Crooked passages curve, one-way
 // passages carry an arrowhead, and an exit that returns to the same room loops.
 // Only rooms you have stood in are drawn; everything else is simply not there yet.
-import { useMemo, useRef, useState } from 'preact/hooks'
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import type { GameController } from './controller.ts'
 import { decodeExits, type Exit } from '../pack/exits.ts'
 import { settings } from './store.ts'
@@ -72,8 +72,9 @@ export function MapPanel({ ctl, expanded, onExpand }: { ctl: GameController; exp
     const exits = new Map<number, Exit[]>()
     for (const r of nodes.keys()) {
       let list = decodeExits(z, r, pack.memory.exits).filter(e => e.to && showable(e))
-      // "In" and "out" usually repeat a compass exit to the same place; draw the passage once.
-      list = list.filter(e => !(e.dir === 'in' || e.dir === 'out') || !list.some(o => o !== e && o.to === e.to && o.dir !== 'in' && o.dir !== 'out'))
+      // Up, down, in and out often repeat a compass exit to the same place; draw the passage once.
+      const soft = (d: string) => d === 'in' || d === 'out' || d === 'u' || d === 'd'
+      list = list.filter(e => !soft(e.dir) || !list.some(o => o !== e && o.to === e.to && !soft(o.dir)))
       for (const le of ctl.tracker.edges) if (le.from === r && !list.some(e => e.dir === le.dir)) list.push({ dir: le.dir, to: le.to, kind: 'open', passable: true })
       exits.set(r, list)
     }
@@ -91,7 +92,7 @@ export function MapPanel({ ctl, expanded, onExpand }: { ctl: GameController; exp
         if (pass < 3) continue
         use(r, e.dir)
         const far = rooms.has(e.to) ? ctl.roomPos(e.to) : null
-        const away = far && far.layer !== layer ? pack.layers?.[far.layer]?.name : undefined
+        const away = far && far.layer !== layer ? ctl.layerName(far.layer) || undefined : undefined
         if (rooms.has(e.to) || stubs) links.push({ key: `${r}${e.dir}`, a, da: e.dir, kind: 'stub', door, shut, away })
         continue
       }
@@ -102,10 +103,12 @@ export function MapPanel({ ctl, expanded, onExpand }: { ctl: GameController; exp
       else if (pass === 3) { use(r, e.dir); links.push({ key: `${r}${e.dir}`, a, da: e.dir, b, kind: 'oneway', door, shut }) }
     }
     return { nodes: [...nodes.values()], links, layers }
-  }, [s?.turn, s?.room, layer, stubs])
+  }, [s?.turn, s?.room, layer, stubs, Object.keys(ctl.tracker.pos).length])
 
   const cur = nodes.find(n => n.current)
-  const layerName = layer ? pack.layers?.[layer]?.name : undefined
+  const layerName = layer ? ctl.layerName(layer) : undefined
+  // Walking somewhere brings the small map back to you.
+  useEffect(() => { if (!expanded) setPan(p => ({ x: 0, y: 0, k: p.k })) }, [here])
 
   // Viewport: the small map follows you; the large one fits everything and can be dragged and zoomed.
   let vb: number[]
@@ -114,25 +117,26 @@ export function MapPanel({ ctl, expanded, onExpand }: { ctl: GameController; exp
     const minX = Math.min(...xs) - BW, maxX = Math.max(...xs) + BW, minY = Math.min(...ys) - BH * 1.6, maxY = Math.max(...ys) + BH * 1.6
     const w = Math.max(maxX - minX, 620) / pan.k, h = Math.max(maxY - minY, 380) / pan.k
     vb = [(minX + maxX) / 2 - w / 2 - pan.x, (minY + maxY) / 2 - h / 2 - pan.y, w, h]
-  } else vb = [-190, -128, 380, 256]
+  } else { const w = 380 / pan.k, h = 256 / pan.k; vb = [-w / 2 - pan.x, -h / 2 - pan.y, w, h] }
   const shift = !expanded && cur ? `translate(${-cur.x}px, ${-cur.y}px)` : 'none'
 
-  const onDown = (e: PointerEvent) => { if (expanded) { drag.current = { x: e.clientX, y: e.clientY, px: pan.x, py: pan.y }; (e.currentTarget as Element).setPointerCapture(e.pointerId) } }
+  const onDown = (e: PointerEvent) => { { drag.current = { x: e.clientX, y: e.clientY, px: pan.x, py: pan.y }; (e.currentTarget as Element).setPointerCapture(e.pointerId) } }
   const onMove = (e: PointerEvent) => {
     const d = drag.current; if (!d) return
     const el = e.currentTarget as SVGSVGElement
     const scale = vb[2] / el.clientWidth
     setPan(p => ({ ...p, x: d.px + (e.clientX - d.x) * scale, y: d.py + (e.clientY - d.y) * scale }))
   }
-  const onWheel = (e: WheelEvent) => { if (!expanded) return; e.preventDefault(); setPan(p => ({ ...p, k: Math.max(0.5, Math.min(3, p.k * (e.deltaY < 0 ? 1.12 : 0.89))) })) }
+  const onWheel = (e: WheelEvent) => { e.preventDefault(); setPan(p => ({ ...p, k: Math.max(0.5, Math.min(3, p.k * (e.deltaY < 0 ? 1.12 : 0.89))) })) }
 
   return (
     <section class={`panel mappanel ${expanded ? 'mappanel-expanded' : ''}`}>
       <header class="panel-head">
         <h3 class="label">Map{layerName ? <span class="label-sub">{layerName}</span> : null}</h3>
         {expanded && layers.size > 1 && (
-          <div class="tabs">{[...layers].map(l => <button class={`tab ${l === layer ? 'on' : ''}`} onClick={() => { setPickedLayer(l); setPan({ x: 0, y: 0, k: 1 }) }}>{pack.layers?.[l]?.name || 'Map'}</button>)}</div>
+          <div class="tabs">{[...layers].map(l => <button class={`tab ${l === layer ? 'on' : ''}`} onClick={() => { setPickedLayer(l); setPan({ x: 0, y: 0, k: 1 }) }}>{ctl.layerName(l) || 'Map'}</button>)}</div>
         )}
+        {(pan.x !== 0 || pan.y !== 0 || pan.k !== 1) && <button class="iconbtn" onClick={() => setPan({ x: 0, y: 0, k: 1 })} title="Centre the map"><Icon name="centre" /></button>}
         <button class="iconbtn" onClick={onExpand} title={expanded ? 'Close (Esc)' : 'Open the full map (Alt+M)'}><Icon name={expanded ? 'close' : 'expand'} /></button>
       </header>
       <div class="map-wrap">
@@ -172,7 +176,10 @@ function LinkPath({ l }: { l: Link }) {
   const pa = PORT[l.da]
   const a0: [number, number] = [l.a.x + pa.p[0], l.a.y + pa.p[1]]
   const tagAt = (p: [number, number], v: [number, number], text: string) =>
-    <text class="link-tag" x={p[0] + v[0] * 9 + (v[0] >= 0 ? 4 : -4)} y={p[1] + v[1] * 9 + 3} text-anchor={v[0] >= 0 ? 'start' : 'end'}>{text}</text>
+    text.length <= 2
+      // A direction letter sits beside the line, just off the room's edge.
+      ? <text class="link-tag" x={p[0] + v[0] * 11 - v[1] * 7} y={p[1] + v[1] * 11 + v[0] * 7 + 3} text-anchor="middle">{text}</text>
+      : <text class="link-tag" x={p[0] + v[0] * 9 + (v[0] >= 0 ? 4 : -4)} y={p[1] + v[1] * 9 + 3} text-anchor={v[0] >= 0 ? 'start' : 'end'}>{text}</text>
 
   if (l.kind === 'stub') {
     const end: [number, number] = [a0[0] + pa.v[0] * 15, a0[1] + pa.v[1] * 15]
@@ -188,34 +195,48 @@ function LinkPath({ l }: { l: Link }) {
     return <path class="link link-loop" d={`M${a0[0] + px * 4} ${a0[1] + py * 4} C${c1[0]} ${c1[1]} ${c2[0]} ${c2[1]} ${a0[0] - px * 4} ${a0[1] - py * 4}`} marker-end="url(#arrow)" />
   }
   const b = l.b!
-  // A one-way passage arrives on whichever side of the far room faces back along its path.
-  let db = l.db
-  if (!db) {
-    let score = -Infinity
+  // Each end leaves from the side its exit names, unless the other room lies the opposite
+  // way (these maps are not Euclidean). Then it leaves from the side that faces the room
+  // and carries the direction as a small letter, as hand-drawn maps do.
+  const facing = (from: Node, to: Node, prefer?: string) => {
+    let best = 'n', score = -Infinity
     for (const d of ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']) {
       const p = PORT[d]
-      const dx = l.a.x - (b.x + p.p[0]), dy = l.a.y - (b.y + p.p[1])
+      const dx = to.x - (from.x + p.p[0]), dy = to.y - (from.y + p.p[1])
       const len = Math.hypot(dx, dy) || 1
-      const sc = (dx * p.v[0] + dy * p.v[1]) / len + (d === OPP[l.da] ? 0.25 : 0)
-      if (sc > score) { score = sc; db = d }
+      const sc = (dx * p.v[0] + dy * p.v[1]) / len + (d === prefer ? 0.2 : 0)
+      if (sc > score) { score = sc; best = d }
     }
+    return best
   }
-  const pb = PORT[db!]
+  const end = (from: Node, to: Node, dir: string | undefined, fallback?: string): { port: string; tag?: string } => {
+    if (!dir) return { port: facing(from, to, fallback) }
+    const p = PORT[dir]
+    if (!p.tag) {
+      const dx = to.x - (from.x + p.p[0]), dy = to.y - (from.y + p.p[1])
+      if ((dx * p.v[0] + dy * p.v[1]) / (Math.hypot(dx, dy) || 1) > 0.25) return { port: dir }
+      return { port: facing(from, to), tag: dir }
+    }
+    return { port: facing(from, to), tag: p.tag }
+  }
+  const ea = end(l.a, b, l.da), eb = end(b, l.a, l.db, OPP[l.da])
+  const qa = PORT[ea.port], pb = PORT[eb.port]
+  const a1: [number, number] = [l.a.x + qa.p[0], l.a.y + qa.p[1]]
   const b0: [number, number] = [b.x + pb.p[0], b.y + pb.p[1]]
-  const dist = Math.hypot(b0[0] - a0[0], b0[1] - a0[1])
+  const dist = Math.hypot(b0[0] - a1[0], b0[1] - a1[1])
   const k = Math.max(12, Math.min(70, dist * 0.42))
-  const c1 = [a0[0] + pa.v[0] * k, a0[1] + pa.v[1] * k], c2 = [b0[0] + pb.v[0] * k, b0[1] + pb.v[1] * k]
-  const d = `M${a0[0]} ${a0[1]} C${c1[0]} ${c1[1]} ${c2[0]} ${c2[1]} ${b0[0]} ${b0[1]}`
+  const c1 = [a1[0] + qa.v[0] * k, a1[1] + qa.v[1] * k], c2 = [b0[0] + pb.v[0] * k, b0[1] + pb.v[1] * k]
+  const d = `M${a1[0]} ${a1[1]} C${c1[0]} ${c1[1]} ${c2[0]} ${c2[1]} ${b0[0]} ${b0[1]}`
   // Midpoint of the curve, for the door mark.
-  const mx = (a0[0] + 3 * c1[0] + 3 * c2[0] + b0[0]) / 8, my = (a0[1] + 3 * c1[1] + 3 * c2[1] + b0[1]) / 8
-  const tx = b0[0] + c2[0] - c1[0] - a0[0], ty = b0[1] + c2[1] - c1[1] - a0[1]
+  const mx = (a1[0] + 3 * c1[0] + 3 * c2[0] + b0[0]) / 8, my = (a1[1] + 3 * c1[1] + 3 * c2[1] + b0[1]) / 8
+  const tx = b0[0] + c2[0] - c1[0] - a1[0], ty = b0[1] + c2[1] - c1[1] - a1[1]
   const ang = (Math.atan2(ty, tx) * 180) / Math.PI
   return (
     <g class={`link ${l.kind === 'oneway' ? 'link-oneway' : ''} ${l.shut ? 'link-shut' : ''}`}>
       <path d={d} marker-end={l.kind === 'oneway' ? 'url(#arrow)' : undefined} />
       {l.door && <rect class="door" x={-2} y={-6} width="4" height="12" rx="1" transform={`translate(${mx} ${my}) rotate(${ang})`} />}
-      {pa.tag && tagAt(a0, pa.v, pa.tag)}
-      {l.db && pb.tag && tagAt(b0, pb.v, pb.tag)}
+      {ea.tag && tagAt(a1, qa.v, ea.tag)}
+      {eb.tag && tagAt(b0, pb.v, eb.tag)}
     </g>
   )
 }

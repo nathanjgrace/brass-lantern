@@ -100,6 +100,7 @@ button { font: inherit; color: inherit; }
 .art { flex: none; border-radius: 8px; overflow: hidden; background: color-mix(in srgb, var(--bg) 70%, #0b0e14); border: 1px solid var(--line); display: grid; place-content: center; }
 :root[data-theme='light'] .art { background: #e9e2d1; }
 .art img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.art-xl { width: 100%; aspect-ratio: 1; max-width: 260px; border-radius: 12px; margin: 0 auto; } .art-xl.art-placeholder span { font-size: 72px; }
 .art-xs { width: 26px; height: 26px; border-radius: 6px; } .art-sm { width: 36px; height: 36px; } .art-md { width: 64px; height: 64px; } .art-lg { width: 84px; height: 84px; border-radius: 12px; }
 .art-placeholder span { font-family: var(--display); font-weight: 700; color: var(--brass); font-size: 15px; opacity: .85; }
 .art-xs.art-placeholder span { font-size: 11px; } .art-lg.art-placeholder span { font-size: 30px; }
@@ -118,6 +119,7 @@ button { font: inherit; color: inherit; }
 .para { font-family: var(--serif); font-size: calc(16.5px * var(--scale)); line-height: 1.62; margin: 0 0 .6em; white-space: pre-wrap; }
 .para.em { font-style: italic; } .para.strong { font-weight: 600; } .para.mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: calc(14px * var(--scale)); }
 .question { font-family: var(--serif); font-size: calc(16.5px * var(--scale)); font-weight: 600; margin: 0 0 .6em; }
+.room-heading { font-family: var(--serif); font-weight: 600; font-size: calc(18.5px * var(--scale)); margin: 2px 0 6px; }
 .moved { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; margin: 2px 0; }
 .moved::before, .moved::after { content: ''; height: 1px; background: var(--line); flex: 0 0 18px; }
 .moved::after { flex: 1; }
@@ -146,7 +148,8 @@ button { font: inherit; color: inherit; }
 
 /* ---------- map ---------- */
 .map-wrap { position: relative; border-radius: 8px; overflow: hidden; background: var(--bg-2); border: 1px solid var(--line); aspect-ratio: 380 / 256; }
-.mappanel-expanded .map-wrap { aspect-ratio: auto; height: min(72vh, 760px); cursor: grab; }
+.map-wrap { cursor: grab; }
+.mappanel-expanded .map-wrap { aspect-ratio: auto; height: min(72vh, 760px); }
 .map { width: 100%; height: 100%; display: block; touch-action: none; }
 .mappanel:not(.mappanel-expanded) .map { mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, #000 62%, transparent 100%); }
 .map-world { transition: transform .55s var(--ease); }
@@ -178,6 +181,12 @@ path.link-loop { fill: none; stroke: var(--map-line); stroke-width: 1.5; }
 .inv-text { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
 .inv-name { font-size: 13.5px; font-weight: 500; }
 .inv-tags { font-size: 11px; color: var(--muted); }
+.itemcard.dialog { position: fixed; right: calc(clamp(300px, 26vw, 380px) + 10px); bottom: 24px; width: 300px; z-index: 25; text-align: center; animation: popIn .22s var(--ease); }
+.itemcard h3 { margin: 12px 0 2px; font-family: var(--serif); font-size: 19px; }
+.itemcard-close { position: absolute; top: 8px; right: 8px; }
+.itemcard-text { text-align: left; margin: 10px 0; max-height: 34vh; overflow-y: auto; }
+.itemcard-text p { margin: 0 0 .5em; font-family: var(--serif); font-size: 14.5px; line-height: 1.55; }
+.itemcard-holds { text-align: left; font-size: 12.5px; color: var(--muted); margin: 0 0 10px; }
 .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 16px; }
 .cstat-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; color: var(--text-2); }
 .cstat-top b { color: var(--text); font-variant-numeric: tabular-nums; } .cstat-top small { color: var(--muted); font-weight: 500; }

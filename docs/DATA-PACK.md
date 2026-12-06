@@ -44,6 +44,10 @@ live in `private/packs/` and are only served by the dev server; they never enter
   scenery, door, container, vehicle), `art`, `caption`, `hidden`, creature `stats`, and
   `variants` that swap art or caption by condition (the lantern shows lit when attribute
   19 is set).
+- Rooms may carry **variants**: pictures for particular states, each with a condition,
+  first match wins. **nameArt** maps displayed room names to pictures for rooms a game
+  names only when it generates them. `art/manifest.json` lists every picture with the
+  prompt it was generated from.
 - **regions** and **layers**: names, tints, map decorations such as the house outline.
 - **hints**: sections of questions. Each question has `when` (the puzzle is in play, so
   the question appears), optional `done` (solved, so it dims), and graduated `clues`,

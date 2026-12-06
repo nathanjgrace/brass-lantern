@@ -37,14 +37,12 @@ for k, r in draft.items():
     else:
         entry["map"] = None
     layer = (r["map"] or {}).get("layer")
-    if layer == "underground" and k not in UNDER_CURATED:
-        entry["auto"] = True
     if k in curated_rooms:
         entry.update(curated_rooms[k])
     elif layer == "surface":
         entry.setdefault("region", "forest" if r["name"] in ("Forest", "Forest Path", "Clearing", "Up a Tree") else "wilds")
     else:
-        entry.setdefault("region", "underground")
+        entry.setdefault("region", layer or "underground")
     rooms[k] = entry
 
 O = lambda id, name, kind, **kw: (id, dict(id=id, name=name, kind=kind, **kw))
@@ -95,6 +93,26 @@ del objects["5000"]
 for n, name in [("1", "forest"), ("43", "chimney"), ("29", "grating"), ("107", "tree"), ("177", "stairs"),
                 ("213", "boarded window"), ("77", "board"), ("98", "cliff"), ("226", "river"), ("59", "rainbow")]:
     objects.setdefault(n, {"id": name.replace(" ", "-"), "name": name, "kind": "scenery", "hidden": True})
+
+# ---- generated artwork: every room and object the art manifest covers ----
+import subprocess, glob, os
+art = json.load(open("public/packs/zork1/art/index.json"))
+node = (glob.glob(".tools/node-v26*/bin/node") + ["node"])[0]
+names = {}
+for line in subprocess.run([node, "tools/zdump.ts", "public/stories/zork1.z3"], capture_output=True, text=True).stdout.split("\n")[1:]:
+    f = line.split("\t")
+    if len(f) > 1: names[f[0]] = f[1].strip('"')
+for k, r in rooms.items():
+    if k in art["rooms"]: r["art"] = art["rooms"][k]
+    if k in art["variants"]: r["variants"] = art["variants"][k]
+CONTAINERS = {"230", "197", "169", "99", "138", "135", "179", "195", "185"}
+for n, o in art["objects"].items():
+    kind = "creature" if o["art"].startswith("creatures/") else "container" if n in CONTAINERS else "item"
+    if n in objects: objects[n]["art"] = o["art"]
+    else: objects[n] = {"id": o["id"], "name": names[n], "kind": kind, "art": o["art"]}
+objects["146"]["variants"] = [{"when": {"attr": ["lantern", 19]}, "art": "objects/lantern-lit.webp"}]
+for o in objects.values():
+    if o.get("art", "").endswith(".svg"): del o["art"]
 
 hints = {"sections": [
     {"id": "house", "title": "The White House", "questions": [
@@ -171,10 +189,12 @@ pack = {
         "forest": {"name": "Forest", "tint": "#5e8a5a"},
         "wilds": {"name": "Wilderness", "tint": "#b49a6a"},
         "underground": {"name": "Great Underground Empire", "tint": "#8c7fb0"},
+        "temple": {"name": "Temple and Hades"}, "mine": {"name": "The Coal Mine"}, "maze": {"name": "The Maze"}, "river": {"name": "The Frigid River"},
     },
     "layers": {
         "surface": {"name": "Above Ground", "decor": [{"type": "house", "x": 3, "y": -0.45, "w": 4.2, "h": 2.3}]},
-        "underground": {"name": "Underground"},
+        "underground": {"name": "The Great Underground Empire"}, "temple": {"name": "Temple and Hades"},
+        "mine": {"name": "The Coal Mine"}, "maze": {"name": "The Maze"}, "river": {"name": "The Frigid River"},
     },
     "artBase": "art/",
     "rooms": rooms,

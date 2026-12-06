@@ -24,6 +24,7 @@ Third-party parts keep their own licences:
 - public/stories/zork1.z3: Zork I, MIT, Copyright (c) 2025 Microsoft (see public/stories/zork1.LICENSE.txt).
 - ifvms.js (npm dependency): MIT, Dannii Willis and contributors.
 - src/vendor/glkapi.js: GlkAPI, MIT, Andrew Plotkin (licence header inside the file).
+- public/packs/*/art: generated with Pollinations.ai from prompts in this repository.
 - public/fonts/Web437_IBM_VGA_8x16.woff: The Ultimate Oldschool PC Font Pack, VileR, CC BY-SA 4.0
   (public/fonts/Web437_IBM_VGA_8x16.LICENSE.txt).
 - public/fonts/PrintChar21.ttf: Kreative Korporation, Kreative Software Relay Fonts Free Use

@@ -1,0 +1,483 @@
+{
+ "rooms": {
+  "64": "rooms/west-of-house.webp",
+  "137": "rooms/north-of-house.webp",
+  "209": "rooms/south-of-house.webp",
+  "85": "rooms/behind-house.webp",
+  "27": "rooms/kitchen.webp",
+  "75": "rooms/living-room.webp",
+  "187": "rooms/attic.webp",
+  "32": "rooms/forest.webp",
+  "87": "rooms/forest.webp",
+  "167": "rooms/forest.webp",
+  "221": "rooms/forest.webp",
+  "238": "rooms/forest-path.webp",
+  "5": "rooms/up-a-tree.webp",
+  "128": "rooms/clearing.webp",
+  "160": "rooms/clearing.webp",
+  "22": "rooms/canyon-view.webp",
+  "21": "rooms/rocky-ledge.webp",
+  "74": "rooms/canyon-bottom.webp",
+  "125": "rooms/end-of-rainbow.webp",
+  "202": "rooms/on-rainbow.webp",
+  "47": "rooms/aragain-falls.webp",
+  "244": "rooms/stone-barrow.webp",
+  "33": "rooms/cellar.webp",
+  "127": "rooms/troll-room.webp",
+  "247": "rooms/east-of-chasm.webp",
+  "122": "rooms/gallery.webp",
+  "220": "rooms/studio.webp",
+  "130": "rooms/east-west-passage.webp",
+  "15": "rooms/round-room.webp",
+  "175": "rooms/north-south-passage.webp",
+  "106": "rooms/chasm.webp",
+  "162": "rooms/deep-canyon.webp",
+  "205": "rooms/loud-room.webp",
+  "25": "rooms/damp-cave.webp",
+  "123": "rooms/reservoir-south.webp",
+  "95": "rooms/reservoir.webp",
+  "191": "rooms/reservoir-north.webp",
+  "67": "rooms/stream-view.webp",
+  "86": "rooms/stream.webp",
+  "178": "rooms/dam.webp",
+  "120": "rooms/dam-lobby.webp",
+  "224": "rooms/maintenance-room.webp",
+  "111": "rooms/dam-base.webp",
+  "228": "rooms/narrow-passage.webp",
+  "52": "rooms/mirror-room.webp",
+  "110": "rooms/mirror-room.webp",
+  "145": "rooms/winding-passage.webp",
+  "62": "rooms/cave.webp",
+  "176": "rooms/cave.webp",
+  "102": "rooms/twisting-passage.webp",
+  "139": "rooms/cold-passage.webp",
+  "31": "rooms/slide-room.webp",
+  "69": "rooms/engravings-cave.webp",
+  "4": "rooms/atlantis-room.webp",
+  "11": "rooms/dome-room.webp",
+  "18": "rooms/torch-room.webp",
+  "2": "rooms/temple.webp",
+  "241": "rooms/egyptian-room.webp",
+  "129": "rooms/altar.webp",
+  "38": "rooms/entrance-to-hades.webp",
+  "13": "rooms/land-of-dead.webp",
+  "188": "rooms/mine-entrance.webp",
+  "171": "rooms/squeaky-room.webp",
+  "235": "rooms/bat-room.webp",
+  "245": "rooms/shaft-room.webp",
+  "93": "rooms/smelly-room.webp",
+  "46": "rooms/gas-room.webp",
+  "3": "rooms/coal-mine.webp",
+  "90": "rooms/coal-mine.webp",
+  "112": "rooms/coal-mine.webp",
+  "173": "rooms/coal-mine.webp",
+  "16": "rooms/ladder-top.webp",
+  "72": "rooms/ladder-bottom.webp",
+  "8": "rooms/timber-room.webp",
+  "249": "rooms/drafty-room.webp",
+  "89": "rooms/machine-room.webp",
+  "19": "rooms/maze.webp",
+  "34": "rooms/maze.webp",
+  "42": "rooms/maze.webp",
+  "50": "rooms/maze.webp",
+  "51": "rooms/maze.webp",
+  "54": "rooms/maze.webp",
+  "81": "rooms/maze.webp",
+  "104": "rooms/maze.webp",
+  "134": "rooms/maze.webp",
+  "152": "rooms/maze.webp",
+  "158": "rooms/maze.webp",
+  "161": "rooms/maze.webp",
+  "170": "rooms/maze.webp",
+  "193": "rooms/maze.webp",
+  "218": "rooms/maze.webp",
+  "141": "rooms/dead-end.webp",
+  "143": "rooms/dead-end.webp",
+  "147": "rooms/dead-end.webp",
+  "153": "rooms/dead-end.webp",
+  "156": "rooms/dead-end.webp",
+  "216": "rooms/grating-room.webp",
+  "78": "rooms/cyclops-room.webp",
+  "117": "rooms/strange-passage.webp",
+  "82": "rooms/treasure-room.webp",
+  "37": "rooms/frigid-river.webp",
+  "45": "rooms/frigid-river.webp",
+  "53": "rooms/frigid-river.webp",
+  "174": "rooms/frigid-river.webp",
+  "182": "rooms/frigid-river.webp",
+  "166": "rooms/white-cliffs-beach.webp",
+  "184": "rooms/white-cliffs-beach.webp",
+  "30": "rooms/sandy-beach.webp",
+  "155": "rooms/sandy-cave.webp",
+  "40": "rooms/shore.webp"
+ },
+ "objects": {
+  "10": {
+   "id": "jade-figurine",
+   "art": "objects/jade-figurine.webp"
+  },
+  "12": {
+   "id": "torch",
+   "art": "objects/torch.webp"
+  },
+  "14": {
+   "id": "lunch",
+   "art": "objects/lunch.webp"
+  },
+  "17": {
+   "id": "matchbook",
+   "art": "objects/matchbook.webp"
+  },
+  "23": {
+   "id": "trident",
+   "art": "objects/trident.webp"
+  },
+  "24": {
+   "id": "map",
+   "art": "objects/map.webp"
+  },
+  "26": {
+   "id": "candles",
+   "art": "objects/candles.webp"
+  },
+  "36": {
+   "id": "axe",
+   "art": "objects/axe.webp"
+  },
+  "41": {
+   "id": "manual",
+   "art": "objects/manual.webp"
+  },
+  "58": {
+   "id": "rope",
+   "art": "objects/rope.webp"
+  },
+  "60": {
+   "id": "coal",
+   "art": "objects/coal.webp"
+  },
+  "68": {
+   "id": "punctured-boat",
+   "art": "objects/punctured-boat.webp"
+  },
+  "76": {
+   "id": "leaflet",
+   "art": "objects/leaflet.webp"
+  },
+  "80": {
+   "id": "canary",
+   "art": "objects/canary.webp"
+  },
+  "83": {
+   "id": "bell",
+   "art": "objects/bell.webp"
+  },
+  "91": {
+   "id": "burned-out-lantern",
+   "art": "objects/burned-out-lantern.webp"
+  },
+  "92": {
+   "id": "painting",
+   "art": "objects/painting.webp"
+  },
+  "96": {
+   "id": "skeleton-key",
+   "art": "objects/skeleton-key.webp"
+  },
+  "97": {
+   "id": "bag-of-coins",
+   "art": "objects/bag-of-coins.webp"
+  },
+  "99": {
+   "id": "sack",
+   "art": "objects/sack.webp"
+  },
+  "105": {
+   "id": "egg",
+   "art": "objects/egg.webp"
+  },
+  "109": {
+   "id": "pump",
+   "art": "objects/pump.webp"
+  },
+  "114": {
+   "id": "screwdriver",
+   "art": "objects/screwdriver.webp"
+  },
+  "115": {
+   "id": "broken-egg",
+   "art": "objects/broken-egg.webp"
+  },
+  "119": {
+   "id": "emerald",
+   "art": "objects/emerald.webp"
+  },
+  "126": {
+   "id": "scarab",
+   "art": "objects/scarab.webp"
+  },
+  "132": {
+   "id": "shovel",
+   "art": "objects/shovel.webp"
+  },
+  "133": {
+   "id": "bauble",
+   "art": "objects/bauble.webp"
+  },
+  "135": {
+   "id": "nest",
+   "art": "objects/nest.webp"
+  },
+  "136": {
+   "id": "gunk",
+   "art": "objects/gunk.webp"
+  },
+  "138": {
+   "id": "bottle",
+   "art": "objects/bottle.webp"
+  },
+  "140": {
+   "id": "skull",
+   "art": "objects/skull.webp"
+  },
+  "142": {
+   "id": "slag",
+   "art": "objects/slag.webp"
+  },
+  "146": {
+   "id": "lantern",
+   "art": "objects/lantern.webp"
+  },
+  "149": {
+   "id": "broken-canary",
+   "art": "objects/broken-canary.webp"
+  },
+  "154": {
+   "id": "pot-of-gold",
+   "art": "objects/pot-of-gold.webp"
+  },
+  "157": {
+   "id": "leaves",
+   "art": "objects/leaves.webp"
+  },
+  "163": {
+   "id": "broken-lantern",
+   "art": "objects/broken-lantern.webp"
+  },
+  "165": {
+   "id": "nasty-knife",
+   "art": "objects/nasty-knife.webp"
+  },
+  "179": {
+   "id": "coffin",
+   "art": "objects/coffin.webp"
+  },
+  "180": {
+   "id": "label",
+   "art": "objects/label.webp"
+  },
+  "181": {
+   "id": "timber",
+   "art": "objects/timber.webp"
+  },
+  "185": {
+   "id": "buoy",
+   "art": "objects/buoy.webp"
+  },
+  "186": {
+   "id": "water",
+   "art": "objects/water.webp"
+  },
+  "192": {
+   "id": "diamond",
+   "art": "objects/diamond.webp"
+  },
+  "195": {
+   "id": "tube",
+   "art": "objects/tube.webp"
+  },
+  "196": {
+   "id": "black-book",
+   "art": "objects/black-book.webp"
+  },
+  "201": {
+   "id": "platinum-bar",
+   "art": "objects/platinum-bar.webp"
+  },
+  "204": {
+   "id": "sceptre",
+   "art": "objects/sceptre.webp"
+  },
+  "208": {
+   "id": "boat",
+   "art": "objects/boat.webp"
+  },
+  "214": {
+   "id": "bracelet",
+   "art": "objects/bracelet.webp"
+  },
+  "215": {
+   "id": "guidebook",
+   "art": "objects/guidebook.webp"
+  },
+  "217": {
+   "id": "garlic",
+   "art": "objects/garlic.webp"
+  },
+  "219": {
+   "id": "plastic",
+   "art": "objects/plastic.webp"
+  },
+  "227": {
+   "id": "sword",
+   "art": "objects/sword.webp"
+  },
+  "229": {
+   "id": "trunk",
+   "art": "objects/trunk.webp"
+  },
+  "232": {
+   "id": "rusty-knife",
+   "art": "objects/rusty-knife.webp"
+  },
+  "236": {
+   "id": "wrench",
+   "art": "objects/wrench.webp"
+  },
+  "242": {
+   "id": "chalice",
+   "art": "objects/chalice.webp"
+  },
+  "246": {
+   "id": "stiletto",
+   "art": "objects/stiletto.webp"
+  },
+  "230": {
+   "id": "mailbox",
+   "art": "objects/mailbox.webp"
+  },
+  "197": {
+   "id": "trophy-case",
+   "art": "objects/trophy-case.webp"
+  },
+  "169": {
+   "id": "kitchen-table",
+   "art": "objects/kitchen-table.webp"
+  },
+  "150": {
+   "id": "troll",
+   "art": "creatures/troll.webp"
+  },
+  "164": {
+   "id": "thief",
+   "art": "creatures/thief.webp"
+  },
+  "199": {
+   "id": "cyclops",
+   "art": "creatures/cyclops.webp"
+  },
+  "70": {
+   "id": "bat",
+   "art": "creatures/bat.webp"
+  },
+  "211": {
+   "id": "ghosts",
+   "art": "creatures/ghosts.webp"
+  }
+ },
+ "variants": {
+  "75": [
+   {
+    "when": {
+     "open": "trap-door"
+    },
+    "art": "rooms/living-room-trapdoor-open.webp"
+   },
+   {
+    "when": {
+     "not": {
+      "attr": [
+       "trap-door",
+       7
+      ]
+     }
+    },
+    "art": "rooms/living-room-rug-moved.webp"
+   }
+  ],
+  "27": [
+   {
+    "when": {
+     "open": "kitchen-window"
+    },
+    "art": "rooms/kitchen-window-open.webp"
+   }
+  ],
+  "85": [
+   {
+    "when": {
+     "open": "kitchen-window"
+    },
+    "art": "rooms/behind-house-window-open.webp"
+   }
+  ],
+  "64": [
+   {
+    "when": {
+     "open": "mailbox"
+    },
+    "art": "rooms/west-of-house-mailbox-open.webp"
+   }
+  ],
+  "127": [
+   {
+    "when": {
+     "in": [
+      "troll",
+      "troll-room"
+     ]
+    },
+    "art": "rooms/troll-room-troll.webp"
+   }
+  ],
+  "78": [
+   {
+    "when": {
+     "not": {
+      "in": [
+       "cyclops",
+       "cyclops-room"
+      ]
+     }
+    },
+    "art": "rooms/cyclops-room-empty.webp"
+   }
+  ],
+  "5": [
+   {
+    "when": {
+     "not": {
+      "in": [
+       "egg",
+       "nest"
+      ]
+     }
+    },
+    "art": "rooms/up-a-tree-no-egg.webp"
+   }
+  ],
+  "205": [
+   {
+    "when": {
+     "not": {
+      "in": [
+       "platinum-bar",
+       "loud-room"
+      ]
+     }
+    },
+    "art": "rooms/loud-room-no-bar.webp"
+   }
+  ]
+ }
+}

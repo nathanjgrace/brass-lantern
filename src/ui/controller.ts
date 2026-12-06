@@ -9,10 +9,11 @@ import type { ZMem } from '../zmachine/zmem.ts'
 import type { Pack, HintQuestion } from '../pack/types.ts'
 import { PackIndex, Tracker, snapshot, evaluate, type GameState } from '../pack/state.ts'
 import { decodeExits } from '../pack/exits.ts'
+import { planLayout, type LEdge } from '../pack/layout.ts'
 import { saves, settings, loadLocal, saveLocal } from './store.ts'
 import { SYSTEMS } from './systems.ts'
 
-export type Line = { text: string; style: string }
+export type Line = { text: string; style: string; heading?: boolean }
 export type Entry = {
   id: number
   /** What the player typed to produce this output. */
@@ -20,8 +21,6 @@ export type Entry = {
   paras: Line[]
   /** This turn brought the player into a different room. */
   moved?: { room: number; name: string }
-  /** The game re-described the room; the description lives in the location panel. */
-  looked?: boolean
   scoreDelta?: number
   /** A note from the interface, not the game ("Restored", "Took back a turn"). */
   note?: string
@@ -47,8 +46,8 @@ const DIRS: Record<string, string> = { n: 'n', north: 'n', s: 's', south: 's', e
   u: 'u', up: 'u', d: 'd', down: 'd', in: 'in', enter: 'in', out: 'out', exit: 'out' }
 export const DIR_WORD: Record<string, string> = { n: 'north', s: 'south', e: 'east', w: 'west', ne: 'northeast',
   nw: 'northwest', se: 'southeast', sw: 'southwest', u: 'up', d: 'down', in: 'in', out: 'out', land: 'land' }
-const VEC: Record<string, [number, number]> = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0], ne: [1, -1], nw: [-1, -1],
-  se: [1, 1], sw: [-1, 1], u: [0.75, -0.75], d: [-0.75, 0.75], in: [1, 0], out: [-1, 0], land: [0, 1] }
+/** Size of one layout cell in map units (a room box plus the gap around it). */
+const CELL: [number, number] = [2, 1.25]
 
 function tidy(paras: Para[]): Line[] {
   const out: Line[] = []
@@ -168,6 +167,7 @@ export class GameController {
 
   // ---- the turn --------------------------------------------------------------
   private onTurn(req: InputRequest, z: ZMem, snap: Snapshot | null) {
+    const been = new Set(this.tracker.visited)
     const s = snapshot(z, this.idx, this.tracker)
     let paras = tidy(this.pending)
     const raw = rawLines(this.pending)
@@ -204,22 +204,23 @@ export class GameController {
       else if (!loc || loc.room !== s.room) loc = { room: s.room, name, paras: [] }
     }
 
-    // The description lives in the location panel; take its copy out of the story stream.
-    let moved: Entry['moved'], looked = false
+    // The story shows what the game printed. A game that keeps its description in its own
+    // window (Beyond Zork) prints only the room's name below, so the description is added
+    // there the first time a room is seen and whenever the player looks, as the game's
+    // brief mode would.
+    let moved: Entry['moved']
     if (playing) {
+      const changed = s.room !== this.lastRoom
       const hi = paras.findIndex(p => p.text === s.roomName)
       if (hi >= 0) {
-        const inDesc = new Set(loc?.paras || [])
-        let end = hi + 1
-        while (end < paras.length && inDesc.has(paras[end].text)) end++
-        paras = [...paras.slice(0, hi), ...paras.slice(end)]
-        looked = true
+        paras[hi] = { ...paras[hi], heading: true }
+        if (this.pack.description?.source === 'box' && loc?.paras.length && (!been.has(s.room) || !changed))
+          paras.splice(hi + 1, 0, ...loc.paras.map(text => ({ text, style: 'normal' })))
       }
-      if (s.room !== this.lastRoom) {
-        if (this.lastRoom) {
-          this.learnMove(this.lastRoom, s.room, z)
-          moved = { room: s.room, name: s.roomInfo?.title || s.roomName }
-        } else this.placeRoom(0, s.room, null)
+      if (changed) {
+        if (this.lastRoom) this.learnMove(this.lastRoom, s.room, z)
+        else this.placeRoom(0, s.room, null, z)
+        if (hi < 0 && this.lastRoom) moved = { room: s.room, name: s.roomInfo?.title || s.roomName }
       }
       this.lastRoom = s.room
     }
@@ -228,8 +229,7 @@ export class GameController {
     if (s.score !== undefined && this.lastScore !== undefined && s.score !== this.lastScore) delta = s.score - this.lastScore
     this.lastScore = s.score
 
-    const entry: Entry = { id: this.nextId++, command: this.lastCommand, paras, raw, prompt, moved, scoreDelta: delta,
-      looked: looked && !moved && !paras.length ? true : undefined, pageBreak: this.pageBreak || undefined }
+    const entry: Entry = { id: this.nextId++, command: this.lastCommand, paras, raw, prompt, moved, scoreDelta: delta, pageBreak: this.pageBreak || undefined }
     this.lastCommand = undefined
     this.pageBreak = false
 
@@ -277,25 +277,41 @@ export class GameController {
     if (typed && !walked && !this.tracker.edges.some(e => e.from === from && e.dir === typed))
       this.tracker.edges.push({ from, dir: typed, to })
     const dir = (typed && !walked ? typed : known?.dir) || typed || null
-    this.placeRoom(from, to, dir)
+    this.placeRoom(from, to, dir, z)
   }
 
-  /** Give a room a map position if neither the pack nor an earlier visit has. */
-  private placeRoom(from: number, room: number, dir: string | null) {
+  /**
+   * Give a room a map position if neither the pack nor an earlier visit has. The whole
+   * unplaced region the room belongs to is planned at once from the exits in memory, so
+   * rooms the player has not reached yet already have a place waiting for them.
+   */
+  private placeRoom(from: number, room: number, dir: string | null, z: ZMem) {
     if (this.pack.rooms[room]?.map || this.tracker.pos[room]) return
     const pos = this.tracker.pos
-    const origin = from ? (this.pack.rooms[from]?.map || pos[from]) : null
-    if (!origin) {
-      // First room, or arrived from somewhere unplaced: start to the right of everything.
-      const xs = Object.values(pos).map(p => p.x)
-      pos[room] = { x: xs.length ? Math.max(...xs) + 4 : 0, y: 0, layer: 'live' }
-      return
+    const spec = this.pack.memory.exits
+    const isRoom = (r: number) => z.parent(r) === this.pack.memory.roomsParent && !this.pack.rooms[r]?.map
+    // The region: every unplaced room reachable from here through unplaced rooms.
+    const region: number[] = [room], edges: LEdge[] = []
+    for (let i = 0; i < region.length && region.length < 80; i++) {
+      for (const e of decodeExits(z, region[i], spec)) {
+        if (!e.to || !isRoom(e.to)) continue
+        edges.push({ a: region[i], b: e.to, dir: e.dir })
+        if (!region.includes(e.to)) region.push(e.to)
+      }
     }
-    const taken = (x: number, y: number) => Object.values(pos).some(p => p.layer === origin.layer && Math.abs(p.x - x) < 1.9 && Math.abs(p.y - y) < 0.9)
-    const [dx, dy] = (dir && VEC[dir]) || [1, 0]
-    let x = origin.x + 2 * dx, y = origin.y + 1.25 * dy
-    for (let i = 0; i < 8 && taken(x, y); i++) { x += 2 * dx || 2; y += 1.25 * dy }
-    pos[room] = { x, y, layer: origin.layer }
+    for (const le of this.tracker.edges) if (region.includes(le.from) && region.includes(le.to)) edges.push({ a: le.from, b: le.to, dir: le.dir })
+    const origin = from ? pos[from] : undefined
+    const placed = region.filter(r => pos[r])
+    // Which sheet: one the region already has rooms on, the sheet we walked in from, or a new one.
+    const layer = placed.length ? pos[placed[0]].layer : origin ? origin.layer : `live-${room}`
+    if (!this.tracker.layerNames[layer]) this.tracker.layerNames[layer] = this.pack.regions?.[this.pack.rooms[room]?.region || '']?.name || z.name(room)
+    const fixed = new Map<number, { x: number; y: number }>()
+    for (const [r, p] of Object.entries(pos)) if (p.layer === layer) fixed.set(+r, { x: p.x / CELL[0], y: p.y / CELL[1] })
+    const nodes = [...new Set([...region, ...fixed.keys()])]
+    if (origin && dir) edges.push({ a: from, b: room, dir })
+    for (const le of this.tracker.edges) if (fixed.has(le.from) && fixed.has(le.to)) edges.push({ a: le.from, b: le.to, dir: le.dir })
+    const plan = planLayout(nodes, edges, { fixed, root: fixed.size ? [...fixed.keys()][0] : room, seed: room, effort: 0.6 })
+    for (const r of region) { const c = plan.get(r); if (c && !pos[r]) pos[r] = { x: c.x * CELL[0], y: c.y * CELL[1], layer } }
   }
 
   /** Where a room sits on the map: the pack's position, or the one worked out in play. */
@@ -322,6 +338,20 @@ export class GameController {
   insert(word: string) {
     const d = this.draft.value
     this.draft.value = d && !d.endsWith(' ') ? `${d} ${word}` : `${d}${word}`
+  }
+
+  /**
+   * What the game says when you examine something, found by asking a throwaway copy of the
+   * machine. Costs no move and changes nothing.
+   */
+  examine(name: string): string[] | null {
+    const f = this.frames[this.frames.length - 1]
+    if (!f || this.waiting.value?.type !== 'line') return null
+    const pk = Story.peek(this.bytes, f.snap, `examine ${name}`, this.bootOpts)
+    if (!pk) return null
+    const lines = tidy(pk.paras).map(l => l.text).filter(t => !/>$/.test(t))
+    // With something hostile in the room, what follows the first paragraph is its turn, not the item.
+    return this.state.value?.creatures.length ? lines.slice(0, 1) : lines
   }
 
   // ---- undo, save, load ------------------------------------------------------
@@ -440,6 +470,9 @@ export class GameController {
     return [{ group: 'Ways to go', items: [...new Set(go)] }, { group: 'Things here', items: here }, { group: 'What you carry', items: carried }]
       .filter(g => g.items.length)
   }
+
+  /** The map sheet's display name. */
+  layerName(layer: string) { return this.pack.layers?.[layer]?.name ?? this.tracker.layerNames[layer] ?? '' }
 
   artUrl(path?: string) { return path ? `${this.packBase}${this.pack.artBase || ''}${path}` : undefined }
 }

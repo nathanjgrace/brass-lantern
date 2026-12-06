@@ -1,34 +1,70 @@
 // The always-visible column beside the story: what you carry, who you are, and what you face.
+import { useEffect, useState } from 'preact/hooks'
 import type { GameController } from './controller.ts'
 import type { Thing } from '../pack/state.ts'
 import { ArtTile, look } from './Art.tsx'
+import { Icon } from './Icon.tsx'
+
+const tagsOf = (t: Thing) => [t.worn && 'worn', t.wielded && 'wielded', t.lit && 'lit', t.open !== undefined && (t.open ? 'open' : 'closed')].filter(Boolean) as string[]
 
 export function InventoryPanel({ ctl }: { ctl: GameController }) {
   const inv = ctl.state.value?.inventory || []
+  const [open, setOpen] = useState<number | null>(null)
+  // The card follows the item: if it leaves your hands, the card closes.
+  const flat = (ts: Thing[]): Thing[] => ts.flatMap(t => [t, ...flat(t.contents)])
+  const shown = open !== null ? flat(inv).find(t => t.obj === open) : undefined
   return (
     <section class="panel inventory">
       <header class="panel-head"><h3 class="label">Carrying</h3><span class="count">{inv.length || ''}</span></header>
       {inv.length === 0
         ? <p class="empty">Nothing.</p>
-        : <ul class="inv-list">{inv.map(t => <InvItem ctl={ctl} t={t} depth={0} key={t.obj} />)}</ul>}
+        : <ul class="inv-list">{inv.map(t => <InvItem ctl={ctl} t={t} depth={0} key={t.obj} onOpen={setOpen} />)}</ul>}
+      {shown && <ItemCard ctl={ctl} t={shown} onClose={() => setOpen(null)} />}
     </section>
   )
 }
 
-function InvItem({ ctl, t, depth }: { ctl: GameController; t: Thing; depth: number }) {
+function InvItem({ ctl, t, depth, onOpen }: { ctl: GameController; t: Thing; depth: number; onOpen: (obj: number) => void }) {
   const l = look(ctl, t.info, t.name)
-  const tags = [t.worn && 'worn', t.wielded && 'wielded', t.lit && 'lit', t.open !== undefined && (t.open ? 'open' : 'closed')].filter(Boolean) as string[]
+  const tags = tagsOf(t)
   return (
     <li class={`inv-item depth-${depth}`}>
-      <button class="inv-btn" onClick={() => ctl.insert(t.name)} title={l.caption || `Type "${t.name}"`}>
+      <button class="inv-btn" onClick={() => onOpen(t.obj)} title="Look closer">
         <ArtTile src={l.art} name={l.title} kind={t.kind} size={depth ? 'xs' : 'sm'} />
         <span class="inv-text">
           <span class="inv-name">{l.title}</span>
           {tags.length > 0 && <span class="inv-tags">{tags.join(' · ')}</span>}
         </span>
       </button>
-      {t.contents.length > 0 && <ul class="inv-list inv-nested">{t.contents.map(c => <InvItem ctl={ctl} t={c} depth={depth + 1} key={c.obj} />)}</ul>}
+      {t.contents.length > 0 && <ul class="inv-list inv-nested">{t.contents.map(c => <InvItem ctl={ctl} t={c} depth={depth + 1} key={c.obj} onOpen={onOpen} />)}</ul>}
     </li>
+  )
+}
+
+/** A closer look at something you carry: the picture, large, and what the game says when you examine it. */
+function ItemCard({ ctl, t, onClose }: { ctl: GameController; t: Thing; onClose: () => void }) {
+  const l = look(ctl, t.info, t.name)
+  const turn = ctl.state.value?.turn
+  const [text, setText] = useState<string[] | null>(null)
+  useEffect(() => { setText(ctl.examine(t.name)) }, [t.obj, turn])
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    addEventListener('keydown', onKey)
+    return () => removeEventListener('keydown', onKey)
+  }, [])
+  const tags = tagsOf(t)
+  return (
+    <div class="itemcard dialog" role="dialog" aria-label={l.title}>
+      <button class="iconbtn itemcard-close" onClick={onClose} title="Close (Esc)"><Icon name="close" /></button>
+      <ArtTile src={l.art} name={l.title} kind={t.kind} size="xl" />
+      <h3>{l.title}</h3>
+      {tags.length > 0 && <div class="inv-tags">{tags.join(' · ')}</div>}
+      <div class="itemcard-text">
+        {text === null ? <p class="muted">You can't take a closer look just now.</p> : text.map((p, i) => <p key={i}>{p}</p>)}
+      </div>
+      {t.contents.length > 0 && <p class="itemcard-holds">Holds: {t.contents.map(c => c.name).join(', ')}</p>}
+      <button class="btn" onClick={() => { ctl.insert(t.name); onClose() }}>Use its name in a command</button>
+    </div>
   )
 }
 

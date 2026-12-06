@@ -50,18 +50,20 @@ export class Tracker {
   pos: Record<number, MapPos> = {}
   /** Connections the player has walked that memory does not describe (exits run by code). */
   edges: LearnedEdge[] = []
+  /** Names of map sheets made in play (generated regions). */
+  layerNames: Record<string, string> = {}
   /** Hints taken: clues revealed and suggestion lists opened. */
   cluesUsed = 0
   suggestionsUsed = 0
   toJSON() {
     return { visited: [...this.visited], seen: [...this.seen], flags: [...this.flags], turn: this.turn,
-      pos: this.pos, edges: this.edges, cluesUsed: this.cluesUsed, suggestionsUsed: this.suggestionsUsed }
+      pos: this.pos, edges: this.edges, layerNames: this.layerNames, cluesUsed: this.cluesUsed, suggestionsUsed: this.suggestionsUsed }
   }
   static from(j: any) {
     const t = new Tracker()
     if (j) {
       t.visited = new Set(j.visited); t.seen = new Set(j.seen); t.flags = new Set(j.flags); t.turn = j.turn || 0
-      t.pos = { ...(j.pos || {}) }; t.edges = [...(j.edges || [])]
+      t.pos = { ...(j.pos || {}) }; t.edges = [...(j.edges || [])]; t.layerNames = { ...(j.layerNames || {}) }
       t.cluesUsed = j.cluesUsed || 0; t.suggestionsUsed = j.suggestionsUsed || 0
     }
     return t
@@ -156,7 +158,8 @@ export function snapshot(z: ZMem, idx: PackIndex, t: Tracker): GameState {
   const thing = (o: number, depth: number): Thing => {
     const open = a.open !== undefined ? z.attr(o, a.open) : undefined
     const isContainer = a.container !== undefined && z.attr(o, a.container)
-    const showInside = depth < 3 && (!isContainer || open || o === m.player)
+    // Only containers show what is inside them (and only when open); other objects' children are parts, not contents.
+    const showInside = depth < 3 && (a.container === undefined ? true : isContainer && (open || a.open === undefined) || o === m.player)
     return {
       obj: o, name: z.name(o), info: idx.object(o), kind: kindOf(o),
       open: isContainer ? open : undefined,

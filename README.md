@@ -38,6 +38,25 @@ by the dev server only (`/local/stories/...`). Pushing to `main` deploys to GitH
 - `docs/`: engine decision, data-pack format.
 - `private/` (git-ignored): story files, the Beyond Zork pack, scratch.
 
+## Artwork
+Pictures are generated with Pollinations.ai (free, no account, one image every 45 seconds),
+from prompts written for this project in `tools/packsrc/` and each pack's
+`art/manifest.json`. One style prompt is shared by every image so the set stays consistent.
+```
+python3 tools/packsrc/zork1-art.py private/rooms-draft.json   # write the manifest
+node tools/art-gen.mjs public/packs/zork1                     # fetch what is missing (slow, resumable)
+PLAYWRIGHT_BROWSERS_PATH=.tools/pw node tools/art-convert.mjs public/packs/zork1   # trim and compress
+```
+Rooms can have pictures per state (`variants`: the rug moved, the trap door open), drawn
+with the same seed as the base picture so the scene stays recognisable. Where a picture is
+missing, the vector scene kit or a lettered tile stands in.
+
+## Maps
+`node tools/layout.ts tools/zork1-layout.json private/rooms-draft.json private/layout-preview`
+plans every sheet of a game's map from the full exit graph (src/pack/layout.ts), then
+`python3 tools/build-zork1-pack.py private/rooms-draft.json > public/packs/zork1/pack.json`.
+Regions a game generates at run time are planned by the same code in the browser.
+
 ## Rights
 Zork I-III are MIT-licensed (Microsoft, 2025-11-20). Beyond Zork's story file, the Lore
 and Legends of Quendor text and art, and the original InvisiClues stay out of this

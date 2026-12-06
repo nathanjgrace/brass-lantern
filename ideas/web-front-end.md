@@ -31,6 +31,13 @@ at ~/if-solver/WEB-REIMAGINING-BRIEF.md.
 - Every room gets a picture from the scene kit (vector pieces composed per room) until
   finished art exists.
 
+- 2026-12-06 (second round): maps are planned ahead from the whole exit graph (offline
+  for fixed geography, in the browser for generated regions) and split into sheets;
+  off-compass links take the facing side and carry a direction letter. The story shows
+  room descriptions again (brief on return, as the game does). Carried items open a card
+  with a large picture and the game's examine text. Pictures come from Pollinations.ai
+  in one "aged 1980s gamebook plate" style, with per-state variants for rooms.
+
 ## Open questions for Nathan
 1. Art source: an image model he runs or pays for, commissioned art, or vector art drawn
    in code (what exists now).

@@ -1,6 +1,8 @@
 // Where you are: the picture, the room's name, and the game's own description of it, kept
 // current every turn. This is the one place the room is named and described.
+import { useState } from 'preact/hooks'
 import type { GameController } from './controller.ts'
+import { evaluate } from '../pack/state.ts'
 import type { Thing } from '../pack/state.ts'
 import { ArtTile, look } from './Art.tsx'
 import { SceneArt, guessRecipe } from './scene/SceneArt.tsx'
@@ -11,13 +13,16 @@ export function LocationPanel({ ctl }: { ctl: GameController }) {
   if (!s || !loc) return null
   const info = s.roomInfo
   const region = info?.region ? ctl.pack.regions?.[info.region] : undefined
-  const art = ctl.artUrl(info?.art)
+  // The picture: a state of the room first (rug moved, door open), then the room's own, then by name.
+  const variant = info?.variants?.find(v => evaluate(v.when, ctl.story.z, ctl.idx, ctl.tracker))
+  const art = ctl.artUrl(variant?.art || info?.art || ctl.pack.nameArt?.[loc.name])
+  const [failed, setFailed] = useState<string | null>(null)
   const recipe = info?.scene || region?.scene || guessRecipe(loc.name)
   const things = s.here.filter(h => h.kind !== 'creature')
   return (
     <section class="location">
-      <div class="loc-art" key={loc.room}>
-        {art ? <img src={art} alt="" /> : <SceneArt recipe={recipe} seed={loc.room} />}
+      <div class="loc-art" key={`${loc.room}-${art || ''}`}>
+        {art && failed !== art ? <img src={art} alt="" onError={() => setFailed(art)} /> : <SceneArt recipe={recipe} seed={loc.room} />}
       </div>
       <div class="loc-text">
         <header class="loc-head">

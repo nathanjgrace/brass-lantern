@@ -120,19 +120,16 @@ export function readBox(s: Screen): string[] | null {
     else { bottom = r; break }
   }
   if (top < 0 || bottom < 0 || bottom - top < 2) return null
-  // Each row is: left border glyph, text, right border glyph (then whatever sits beside the box).
+  // The box's right edge is where the top border ends. Rows are: left border, text, right border.
+  let rightCol = -1
+  for (let c = 0; c < s.width; c++) if (s.cell(top, c).f3) rightCol = c; else if (rightCol >= 0) break
   const lines: string[] = []
   for (let r = top + 1; r < bottom; r++) {
-    let left = -1, right = -1
-    for (let c = 0; c < s.width; c++) {
-      if (!s.cell(r, c).f3) continue
-      if (left < 0 && c < 2) left = c
-      else { right = c; break }
-    }
-    if (right < 0) right = s.width
-    let t = ''
-    for (let c = left + 1; c < right; c++) t += s.cell(r, c).ch
-    lines.push(t.replace(/\s+$/, ''))
+    const left = s.cell(r, 0).f3 ? 0 : -1
+    let t = '', graphics = false
+    for (let c = left + 1; c < rightCol; c++) { if (s.cell(r, c).f3) graphics = true; t += s.cell(r, c).f3 ? ' ' : s.cell(r, c).ch }
+    // A row with graphics inside the box is a gauge (a monster's endurance bar), not prose.
+    lines.push(graphics ? '' : t.replace(/\s+$/, ''))
   }
   const paras: string[] = []
   for (const line of lines) {

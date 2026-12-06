@@ -46,7 +46,28 @@ try {
 
   await say('take leaflet'); await say('north')
   assert.equal(await room(), 'North of House')
-  assert.equal(await page.locator('.moved').count() >= 1, true); ok('moving shows a marker instead of repeating the description')
+  assert.ok((await page.innerText('.turn-latest')).includes('north side of a white house')); ok('the story shows the room description on arrival')
+  await say('west'); await say('north')
+  assert.ok(!(await page.innerText('.turn-latest')).includes('north side of a white house'))
+  assert.ok((await page.innerText('.loc-desc')).includes('north side of a white house')); ok('a return visit is brief in the story; the location panel still has the full text')
+  await page.keyboard.press('Control+z'); await page.waitForTimeout(150); await settle()
+  await page.keyboard.press('Control+z'); await page.waitForTimeout(150); await settle()
+
+  // A closer look at something carried: the game's own examine text, at no cost.
+  const m0 = await moves()
+  await page.click('.inv-btn'); await page.waitForSelector('.itemcard')
+  assert.ok((await page.innerText('.itemcard-text')).length > 10)
+  assert.equal(await moves(), m0); ok('clicking a carried item shows it large with its examine text, spending no move')
+  await page.keyboard.press('Escape')
+
+  // The small map can be dragged and zoomed, and comes back with the centre button.
+  const vb0 = await page.getAttribute('.map', 'viewBox')
+  const box = await page.locator('.map').boundingBox()
+  await page.mouse.move(box.x + 100, box.y + 100); await page.mouse.down(); await page.mouse.move(box.x + 160, box.y + 130, { steps: 4 }); await page.mouse.up()
+  await page.mouse.wheel(0, -300); await page.waitForTimeout(100)
+  assert.notEqual(await page.getAttribute('.map', 'viewBox'), vb0); ok('the map drags and zooms')
+  await page.click('.mappanel .iconbtn[title="Centre the map"]')
+  assert.equal(await page.getAttribute('.map', 'viewBox'), vb0)
   const t0 = Date.now(); await say('east'); const turnMs = Date.now() - t0
   ok(`a turn takes ${turnMs} ms including the description refresh`)
 
