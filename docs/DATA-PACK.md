@@ -24,6 +24,10 @@ live in `private/packs/` and are only served by the dev server; they never enter
   on a throwaway copy of the machine each turn. `box`: the game draws its own description
   window (Beyond Zork) and the interface reads it from the screen model.
 - **map**: `showUnexploredExits`, on only when the game itself shows exits (Beyond Zork).
+  `source: "native"` draws the map from the game's own map data (src/pack/nativemap.ts follows
+  Beyond Zork's CLOSE-MAP walk: visited rooms, exits the designers marked, and their chosen
+  passage lengths), so the layout always agrees with the game's own map; the small map uses
+  the game's 17 by 11 window and the full map keeps walking through every visited room.
 - **font3**: a JSON file of 8x8 glyph bitmaps for font 3, for games that use it.
 - **memory**: the game's memory map.
   - `player` object, `location` / `score` / `moves` as *sources*, `maxScore`, extra

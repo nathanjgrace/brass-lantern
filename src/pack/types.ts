@@ -93,7 +93,12 @@ export type Pack = {
    */
   description?: { source: 'look' | 'box'; command?: string }
   /** Whether the map may draw exits the player has not tried yet. Off unless the game itself shows them. */
-  map?: { showUnexploredExits?: boolean }
+  map?: {
+    showUnexploredExits?: boolean
+    /** 'native': follow the game's own map data (Beyond Zork), so the layout always matches the game's. */
+    source?: 'planned' | 'native'
+    upProp?: number; downProp?: number
+  }
   /** Glyph bitmaps for font 3 (8 bytes per glyph, keyed by character code), if the game uses it. */
   font3?: string
   memory: {

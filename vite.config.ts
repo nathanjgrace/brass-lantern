@@ -26,5 +26,6 @@ export default defineConfig({
   plugins: [preact(), privateFiles()],
   optimizeDeps: { include: ['ifvms'] },
   build: { target: 'es2022', commonjsOptions: { include: [/node_modules/] } },
-  server: { port: 5180, strictPort: true },
+  // No hot reloading: an edit must not swap code under a game someone is playing. Reload to pick up changes.
+  server: { port: 5180, strictPort: true, hmr: false },
 })

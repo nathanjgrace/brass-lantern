@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import type { GameController } from './controller.ts'
 import { decodeExits, type Exit } from '../pack/exits.ts'
+import { nativeMap } from '../pack/nativemap.ts'
 import { settings } from './store.ts'
 import { Icon } from './Icon.tsx'
 
@@ -22,8 +23,10 @@ const PORT: Record<string, { p: [number, number]; v: [number, number]; tag?: str
   land: { p: [0, BH / 2], v: [0, 1] },
 }
 
-type Node = { room: number; x: number; y: number; name: string; current: boolean }
-type Link = { key: string; a: Node; da: string; b?: Node; db?: string; kind: 'pair' | 'oneway' | 'loop' | 'stub'; door?: boolean; shut?: boolean; away?: string }
+type Node = { room: number; x: number; y: number; name: string; current: boolean; up?: boolean; down?: boolean }
+// One cell of the game's own map, in pixels: a room is three cells across, so boxes just clear each other.
+const KX = 27, KY = 16
+type Link = { key: string; a: Node; da: string; b?: Node; db?: string; kind: 'pair' | 'oneway' | 'loop' | 'stub'; door?: boolean; shut?: boolean; away?: string; straight?: boolean }
 
 /** Exits worth drawing or offering: never reveal a conditional exit that is still shut. */
 export const showable = (e: Exit) => e.kind !== 'conditional' || e.passable
@@ -49,7 +52,8 @@ export function MapPanel({ ctl, expanded, onExpand }: { ctl: GameController; exp
   const [pickedLayer, setPickedLayer] = useState<string | null>(null)
   const [pan, setPan] = useState<{ x: number; y: number; k: number }>({ x: 0, y: 0, k: 1 })
   const drag = useRef<{ x: number; y: number; px: number; py: number } | null>(null)
-  const layer = (expanded && pickedLayer) || hereLayer
+  const native = pack.map?.source === 'native'
+  const layer = native ? 'native' : (expanded && pickedLayer) || hereLayer
   const stubs = settings.value.mapExits ?? pack.map?.showUnexploredExits ?? false
 
   const { nodes, links, layers } = useMemo(() => {
@@ -58,6 +62,23 @@ export function MapPanel({ ctl, expanded, onExpand }: { ctl: GameController; exp
     const layers = new Set<string>()
     if (!s || !ctl.story) return { nodes: [] as Node[], links, layers }
     const z = ctl.story.z
+    if (native) {
+      // The game's own map: same data, same walk, so the same picture, drawn our way.
+      const ex = pack.memory.exits
+      const prop = (d: string) => +(Object.entries(ex.props).find(([, v]) => v === d)?.[0] || 0)
+      const nm = nativeMap(z, here, { dirProps: ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'].map(prop), upProp: pack.map!.upProp ?? prop('u'),
+        downProp: pack.map!.downProp ?? prop('d'), roomsParent: pack.memory.roomsParent, visitedAttr: pack.memory.attrs.visited!,
+        openAttr: ex.openAttr!, litAttr: pack.memory.attrs.lit }, expanded ? null : [17, 11])
+      for (const n of nm.nodes) {
+        const name = ctl.roomName(n.room)
+        nodes.set(n.room, { room: n.room, x: n.x * KX, y: n.y * KY, name: name === 'foo' ? '?' : name, current: n.room === here, up: n.up, down: n.down })
+      }
+      for (const l of nm.links) {
+        const a = nodes.get(l.a)!, b = l.b !== undefined ? nodes.get(l.b) : undefined
+        links.push({ key: `${l.a}${l.dir}`, a, da: l.dir, b, db: b ? OPP[l.dir] : undefined, kind: b ? 'pair' : 'stub', door: l.kind === 'shut', shut: l.kind === 'shut', straight: true })
+      }
+      return { nodes: [...nodes.values()], links, layers }
+    }
     const vAttr = pack.memory.attrs.visited
     const visited = (r: number) => s.visited.has(r) || (vAttr !== undefined && !!pack.rooms[r] && z.attr(r, vAttr))
     const rooms = new Set<number>([...s.visited, ...Object.keys(pack.rooms).map(Number).filter(visited)])
@@ -106,7 +127,10 @@ export function MapPanel({ ctl, expanded, onExpand }: { ctl: GameController; exp
   }, [s?.turn, s?.room, layer, stubs, Object.keys(ctl.tracker.pos).length])
 
   const cur = nodes.find(n => n.current)
-  const layerName = layer ? ctl.layerName(layer) : undefined
+  const hereInfo = pack.rooms[here]
+  const layerName = native
+    ? pack.regions?.[hereInfo?.region || '']?.name || pack.nameRegion?.[ctl.roomName(here)] || undefined
+    : layer ? ctl.layerName(layer) : undefined
   // Walking somewhere brings the small map back to you.
   useEffect(() => { if (!expanded) setPan(p => ({ x: 0, y: 0, k: p.k })) }, [here])
 
@@ -118,7 +142,7 @@ export function MapPanel({ ctl, expanded, onExpand }: { ctl: GameController; exp
     const w = Math.max(maxX - minX, 620) / pan.k, h = Math.max(maxY - minY, 380) / pan.k
     vb = [(minX + maxX) / 2 - w / 2 - pan.x, (minY + maxY) / 2 - h / 2 - pan.y, w, h]
   } else { const w = 380 / pan.k, h = 256 / pan.k; vb = [-w / 2 - pan.x, -h / 2 - pan.y, w, h] }
-  const shift = !expanded && cur ? `translate(${-cur.x}px, ${-cur.y}px)` : 'none'
+  const shift = !expanded && cur && !native ? `translate(${-cur.x}px, ${-cur.y}px)` : 'none'
 
   const onDown = (e: PointerEvent) => { { drag.current = { x: e.clientX, y: e.clientY, px: pan.x, py: pan.y }; (e.currentTarget as Element).setPointerCapture(e.pointerId) } }
   const onMove = (e: PointerEvent) => {
@@ -161,6 +185,8 @@ export function MapPanel({ ctl, expanded, onExpand }: { ctl: GameController; exp
                 <g class={`room ${n.current ? 'room-here' : ''}`} transform={`translate(${n.x} ${n.y})`} key={n.room}>
                   <rect x={-BW / 2} y={-BH / 2} width={BW} height={BH} rx="5" />
                   {lines.map((t, i) => <text y={(i - (lines.length - 1) / 2) * 11 + 3.5} key={i}>{t}</text>)}
+                  {n.up && <text class="room-ud" x={BW / 2 - 7} y={-BH / 2 + 9}>▲</text>}
+                  {n.down && <text class="room-ud" x={BW / 2 - 7} y={BH / 2 - 3}>▼</text>}
                 </g>
               )
             })}
@@ -226,7 +252,8 @@ function LinkPath({ l }: { l: Link }) {
   const dist = Math.hypot(b0[0] - a1[0], b0[1] - a1[1])
   const k = Math.max(12, Math.min(70, dist * 0.42))
   const c1 = [a1[0] + qa.v[0] * k, a1[1] + qa.v[1] * k], c2 = [b0[0] + pb.v[0] * k, b0[1] + pb.v[1] * k]
-  const d = `M${a1[0]} ${a1[1]} C${c1[0]} ${c1[1]} ${c2[0]} ${c2[1]} ${b0[0]} ${b0[1]}`
+  // The game's own layout is true to the compass, so its passages are straight lines.
+  const d = l.straight ? `M${a1[0]} ${a1[1]} L${b0[0]} ${b0[1]}` : `M${a1[0]} ${a1[1]} C${c1[0]} ${c1[1]} ${c2[0]} ${c2[1]} ${b0[0]} ${b0[1]}`
   // Midpoint of the curve, for the door mark.
   const mx = (a1[0] + 3 * c1[0] + 3 * c2[0] + b0[0]) / 8, my = (a1[1] + 3 * c1[1] + 3 * c2[1] + b0[1]) / 8
   const tx = b0[0] + c2[0] - c1[0] - a1[0], ty = b0[1] + c2[1] - c1[1] - a1[1]

@@ -53,3 +53,28 @@ test('beyondzork: the game\'s beeps reach the sound hook', { skip: !existsSync(B
   console.log('sounds heard during the opening:', sounds)
   assert.ok(sounds.every(s => s === 1 || s === 2))
 })
+
+test('beyondzork: the map follows the game\'s own map data', { skip: !existsSync(BZ) }, async () => {
+  const { nativeMap } = await import('../src/pack/nativemap.ts')
+  const build = [20, 36, 1, 1, 1, 7]
+  const keys: string[] = []
+  for (const v of build) { for (let i = 1; i < v; i++) keys.push('right'); keys.push('down') }
+  const { story } = await play(BZ, ['begin', 'return', 'return', 'down', 'down', 'down', 'return', ...keys, 'return',
+    'yes', 'male', 'Frank', 'yes', 'yes', 'no', ' ', 'e', 'e', 'w', 'w', 's', 'n'], { cols: 80 })
+  const z = story.z
+  const spec = { dirProps: [63, 62, 61, 60, 59, 58, 57, 56], upProp: 55, downProp: 54, roomsParent: 183, visitedAttr: 2, openAttr: 45, litAttr: 33 }
+  const m = nativeMap(z, z.glob(150), spec, [17, 11])
+  const at = (name: string) => m.nodes.find(n => z.name(n.room) === name)!
+  // Standing at the Cove: Hilltop to the west, the Wharf east, Outside Pub south, as the game draws it.
+  assert.deepEqual([at('Cove').x, at('Cove').y], [0, 0])
+  assert.ok(at('Hilltop').x < 0 && at('Hilltop').y === 0)
+  assert.ok(at('Wharf').x > 0 && at('Wharf').y === 0)
+  assert.ok(at('Outside Pub').y > 0 && at('Outside Pub').x === 0)
+  // The game's map table marks the same cells as rooms (37 solid box, 54 the one you are in).
+  const s = story.screen
+  let r0 = -1, c0 = -1
+  for (let r = 0; r < s.height; r++) for (let c = s.width - 17; c < s.width; c++) if (s.cell(r, c).f3 && s.cell(r, c).ch.charCodeAt(0) === 54) { r0 = r; c0 = c }
+  assert.ok(r0 >= 0, 'the game drew its you-are-here box')
+  const cell = (n: { x: number; y: number }) => s.cell(r0 + n.y, c0 + n.x).ch.charCodeAt(0)
+  for (const r of ['Hilltop', 'Wharf', 'Outside Pub']) assert.ok([37, 92, 93, 94].includes(cell(at(r))), `${r}: ${cell(at(r))}`)
+})

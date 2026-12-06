@@ -162,6 +162,8 @@ button { font: inherit; color: inherit; }
 .map-empty { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; color: var(--muted); font-family: var(--serif); font-style: italic; font-size: 13px; }
 .room rect { fill: var(--map-box); stroke: var(--map-line); stroke-width: 1.4; }
 .room text { fill: var(--map-text); font: 600 9.5px var(--sans); text-anchor: middle; letter-spacing: .01em; }
+.room .room-ud { font-size: 7px; fill: var(--brass); }
+.room-here .room-ud { fill: var(--on-brass); }
 .room-here rect { fill: var(--brass); stroke: var(--brass); }
 .room-here text { fill: var(--on-brass); }
 .link path { fill: none; stroke: var(--map-line); stroke-width: 1.5; stroke-linecap: round; }
