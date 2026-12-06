@@ -58,7 +58,8 @@ try {
   await page.click('.inv-btn'); await page.waitForSelector('.itemcard')
   assert.ok((await page.innerText('.itemcard-text')).length > 10)
   assert.equal(await moves(), m0); ok('clicking a carried item shows it large with its examine text, spending no move')
-  await page.keyboard.press('Escape')
+  await page.mouse.click(700, 620); await page.waitForTimeout(100)
+  assert.equal(await page.locator('.itemcard').count(), 0); ok('clicking elsewhere puts the item card away')
 
   // The small map can be dragged and zoomed, and comes back with the centre button.
   const vb0 = await page.getAttribute('.map', 'viewBox')

@@ -49,8 +49,11 @@ function ItemCard({ ctl, t, onClose }: { ctl: GameController; t: Thing; onClose:
   useEffect(() => { setText(ctl.examine(t.name)) }, [t.obj, turn])
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    // A click anywhere else puts the card away (clicking another item swaps to it).
+    const onDown = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest('.itemcard, .inv-btn')) onClose() }
     addEventListener('keydown', onKey)
-    return () => removeEventListener('keydown', onKey)
+    addEventListener('mousedown', onDown)
+    return () => { removeEventListener('keydown', onKey); removeEventListener('mousedown', onDown) }
   }, [])
   const tags = tagsOf(t)
   return (
