@@ -32,15 +32,16 @@ function Row({ cells, width, font3, mono }: { cells: Cell[]; width: number; font
   const out: any[] = []
   let run = '', key = ''
   let style: any = {}
-  const flush = () => { if (run) out.push(<span class={key.includes('r') ? 'rv' : undefined} style={style}>{run}</span>); run = '' }
+  let runCls: string | undefined
+  const flush = () => { if (run) out.push(<span class={runCls} style={style}>{run}</span>); run = '' }
   for (let c = 0; c < width; c++) {
     const cell = cells[c] || { ch: ' ' }
     const fg = !mono && cell.fg !== undefined ? hex(cell.fg) : undefined
     const bg = !mono && cell.bg !== undefined ? hex(cell.bg) : undefined
     const k = `${cell.rev ? 'r' : ''}${cell.bold ? 'b' : ''}|${fg}|${bg}`
+    const cls = `${cell.rev ? 'rv' : ''}${cell.bold ? ' bd' : ''}` || undefined
     const st: any = {}
     if (cell.rev) { if (fg) st.background = fg; if (bg) st.color = bg } else { if (fg) st.color = fg; if (bg) st.background = bg }
-    if (cell.bold) st.fontWeight = 700
     if (cell.f3) {
       flush()
       const bits = font3?.[cell.ch.charCodeAt(0)]
@@ -54,7 +55,7 @@ function Row({ cells, width, font3, mono }: { cells: Cell[]; width: number; font
       key = ''
       continue
     }
-    if (k !== key) { flush(); key = k; style = st }
+    if (k !== key) { flush(); key = k; style = st; runCls = cls }
     run += cell.ch
   }
   flush()
@@ -150,9 +151,8 @@ export function ClassicScreen({ ctl, system, inline }: { ctl: GameController; sy
               const fg = !mono && r.fg !== undefined ? hex(r.fg) : undefined, bg = !mono && r.bg !== undefined ? hex(r.bg) : undefined
               const st: any = {}
               if (r.r) { st.background = fg || 'var(--c-fg)'; st.color = bg || 'var(--c-bg)' } else { if (fg) st.color = fg; if (bg && bg !== pageBg) st.background = bg }
-              if (r.b) st.fontWeight = 700
               if (r.i) st.fontStyle = 'italic'
-              return <span style={st} key={k}>{r.t}</span>
+              return <span class={r.b ? 'bd' : undefined} style={st} key={k}>{r.t}</span>
             })}
             {l.cmd !== undefined && <span class="c-cmd" style={!mono && l.cmdFg !== undefined ? { color: hex(l.cmdFg) } : undefined}>{l.cmd}</span>}
             {!l.text.length && l.cmd === undefined ? '\u00a0' : ''}
