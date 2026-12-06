@@ -48,6 +48,8 @@ export class AppGlkOte {
   constructor(ev: OteEvents, cols = 100, rows = 40) { this.ev = ev; this.cols = cols; this.rows = rows }
 
   getinterface() { return this.iface }
+  /** Glk asks the display for its state when autosaving; ours lives in the app. */
+  save_allstate() { return {} }
   getlibrary() { return null }
   log(_m: string) {}
   warning(m: string) { console.warn('[glk]', m) }

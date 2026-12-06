@@ -6,9 +6,9 @@ type Ref = { filename: string; usage: string; gameid: string }
 const PREFIX = 'mif:file:'
 const key = (r: Ref) => `${PREFIX}${r.gameid}:${r.usage}:${r.filename}`
 
-export function createDialog() {
+export function createDialog(ephemeral = false) {
   const mem = new Map<string, number[]>()
-  const ls: Storage | null = (() => { try { return globalThis.localStorage ?? null } catch { return null } })()
+  const ls: Storage | null = ephemeral ? null : (() => { try { return globalThis.localStorage ?? null } catch { return null } })()
   const load = (k: string): number[] | null => {
     if (mem.has(k)) return mem.get(k)!
     try { const s = ls?.getItem(k); if (s) { const v = JSON.parse(s); mem.set(k, v); return v } } catch { /* no storage */ }

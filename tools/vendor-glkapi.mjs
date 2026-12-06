@@ -11,10 +11,10 @@ const body = src.replace(/^Glk = function\(\) \{/m, 'var Glk = function() {') + 
 const out = `// Vendored from glkote-term/src/glkapi.js (MIT, Andrew Plotkin) by tools/vendor-glkapi.mjs.
 // Do not edit: regenerate instead. The source runs in sloppy mode on purpose (see the tool).
 const source = ${JSON.stringify(body)}
-const module = undefined
 // eslint-disable-next-line no-new-func
-const Glk = new Function('module', source)(module)
-export default Glk
+const make = new Function('module', source)
+/** A fresh, independent Glk library instance. One per running story (glkapi is a singleton inside). */
+export function createGlk() { return make(undefined) }
 `
 writeFileSync('src/vendor/glkapi.js', out)
 console.log('wrote src/vendor/glkapi.js', out.length, 'bytes')
