@@ -15,9 +15,11 @@ export type Settings = {
   /** Scan lines and phosphor glow in the original display. Off unless the player asks for them. */
   scanlines: boolean
   textScale: number
+  /** The game's own beeps and boops. */
+  sound: boolean
 }
 
-const DEFAULTS: Settings = { display: 'modern', system: 'amiga', theme: 'auto', suggestions: false, mapExits: null, scanlines: false, textScale: 1 }
+const DEFAULTS: Settings = { display: 'modern', system: 'amiga', theme: 'auto', suggestions: false, mapExits: null, scanlines: false, textScale: 1, sound: true }
 
 function load<T>(key: string, fallback: T): T {
   try { const s = localStorage.getItem(key); return s ? { ...fallback, ...JSON.parse(s) } : fallback } catch { return fallback }

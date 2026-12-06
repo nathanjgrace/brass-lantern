@@ -12,6 +12,7 @@ import { decodeExits } from '../pack/exits.ts'
 import { planLayout, type LEdge } from '../pack/layout.ts'
 import { saves, settings, loadLocal, saveLocal } from './store.ts'
 import { SYSTEMS } from './systems.ts'
+import { playSound } from './sound.ts'
 
 export type Line = { text: string; style: string; heading?: boolean }
 export type Entry = {
@@ -155,6 +156,7 @@ export class GameController {
       text: (_w, paras) => { this.pending.push(...paras) },
       lower: (t, a) => { this.pendingRuns.push({ t, b: a.bold || undefined, i: a.italic || undefined, r: a.rev || undefined, fg: a.fg, bg: a.bg }) },
       cleared: () => { this.pageBreak = true },
+      sound: n => playSound(n),
       turn: (req, z, s, story) => { this.story = story; this.onTurn(req, z, s) },
       fileprompt: r => { this.filePrompt.value = r },
       exit: () => { this.phase.value = 'over'; this.flushTail() },

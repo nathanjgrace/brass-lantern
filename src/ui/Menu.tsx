@@ -82,6 +82,11 @@ export function Menu({ ctl, open, onClose, go }: { ctl: GameController; open: bo
         </div>
       )}
 
+      <label class="row check">
+        <input type="checkbox" checked={s.sound} onChange={e => setSetting('sound', (e.target as HTMLInputElement).checked)} />
+        <span>Sound<small>The game's own beeps and boops, in the voice of the machine you chose.</small></span>
+      </label>
+
       <h3 class="label">Help while you play</h3>
       <label class="row check">
         <input type="checkbox" checked={s.suggestions} onChange={e => {

@@ -4,6 +4,7 @@
 // input (for undo, save slots, resume after reload, and side-effect-free peeks).
 import { ZVM } from 'ifvms'
 import ZVMDispatch from 'ifvms/src/zvm/dispatch.js'
+import AST from 'ifvms/src/common/ast.js'
 import { createGlk } from '../vendor/glkapi.js'
 import { AppGlkOte, type OteEvents, type InputRequest, type Para } from './glkote.ts'
 import { createDialog } from './dialog.ts'
@@ -32,6 +33,8 @@ export type StoryHooks = Partial<OteEvents> & {
   turn?(req: InputRequest, z: ZMem, snap: Snapshot | null, story: Story): void
   /** Text printed in the lower window, with the attributes Glk does not carry (bold, colour). */
   lower?(text: string, attrs: { bold: boolean; italic: boolean; rev: boolean; fg?: number; bg?: number }): void
+  /** The game asked for a sound: 1 is a high beep, 2 a low boop. */
+  sound?(number: number): void
   /** The game cleared its lower window (a page break in the story). */
   cleared?(): void
 }
@@ -127,6 +130,13 @@ export class Story {
       }
       s.resize(vm.io?.width || opts.cols || 80)
     })
+    // ifvms compiles @sound_effect to nothing. Give it a real call after each (re)start,
+    // when the opcode table is rebuilt.
+    wrap('restart', (orig, ...a: any[]) => {
+      orig(...a)
+      vm.opcodes[245] = (AST as any).opcode_builder((AST as any).Opcode, function (this: any) { return 'e.sound_effect(' + this.args() + ')' })
+    })
+    vm.sound_effect = (number?: number) => { if (!this.settling) this.hooks.sound?.(number || 1) }
     wrap('set_font', (orig, font: number) => {
       const prev = s.font3 ? 3 : (vm.io.mono & 0x04 ? 4 : 1)
       if (font === 0) return prev

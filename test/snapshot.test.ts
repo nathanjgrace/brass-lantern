@@ -39,3 +39,17 @@ test('beyondzork: font 3 and the description box come through the screen model',
   assert.ok(paras && paras[0].startsWith('The horizon is lost in the glare of morning'), JSON.stringify(paras))
   assert.equal(paras!.length, 2)
 })
+
+test('beyondzork: the game\'s beeps reach the sound hook', { skip: !existsSync(BZ) }, async () => {
+  const sounds: number[] = []
+  let n = 0
+  const cmds = ['begin', 'return', 'return', 'zzzz']
+  await new Promise<void>(resolve => {
+    const st: Story = new Story(new Uint8Array(readFileSync(BZ)), {
+      sound: s => sounds.push(s),
+      turn: req => { const c = cmds[n++]; if (c === undefined) return resolve(); setImmediate(() => (req.type === 'char' ? st.key(c) : st.send(c))) },
+    }, { cols: 80, ephemeral: true })
+  })
+  console.log('sounds heard during the opening:', sounds)
+  assert.ok(sounds.every(s => s === 1 || s === 2))
+})

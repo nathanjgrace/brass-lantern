@@ -52,6 +52,11 @@ real interface (`tools/shot.mjs`), with panels driven only by reads of `vm.m`.
 6. **The story buffer is live memory.** ZVM uses the bytes it is given in place. Two
    machines given the same buffer share RAM, so `Story` copies the bytes for each instance.
 
+7. **Sound effects compile to nothing.** ZVM's `@sound_effect` is a no-op. The Story swaps in
+   a real call after each restart; the app plays sound 1 (beep) and 2 (boop) with Web Audio in
+   a voice per machine look (`src/ui/sound.ts`). Sampled sounds (numbers 3 and up, used by
+   The Lurking Horror and Sherlock) would need the games' sound files and are not played.
+
 ## Snapshots (2026-12-06)
 Glk autosaves after every update, and ZVM can boot from such an autosave. `Story` turns
 that into a snapshot per input request (`story.latest`), with each Story on its own Glk
@@ -70,5 +75,5 @@ system: 1 DEC-20, 2 Apple IIe, 3 Macintosh, 4 Amiga, 5 Atari ST, 6 IBM PC, 8 C64
 Zork reads it at start-up and changes its own colours, key handling and screen mode.
 
 ## Not yet done
-Timed input and sound are not supported by ZVM. Version 6 games need a different engine.
+Timed input is not supported by ZVM. Version 6 games need a different engine.
 The four shims above are worth reporting upstream to ifvms.
