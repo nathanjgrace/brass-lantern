@@ -125,7 +125,7 @@ export type Pack = {
     /** Player stats (Beyond Zork), each with an optional maximum. */
     stats?: { id: string; label: string; source: Source; max?: Source }[]
   }
-  regions?: Record<string, { name: string; tint?: string; scene?: SceneRecipe }>
+  regions?: Record<string, { name: string; tint?: string; scene?: SceneRecipe; art?: string }>
   layers?: Record<string, { name: string; decor?: Decor[] }>
   rooms: Record<string, RoomInfo>
   objects: Record<string, ObjectInfo>
@@ -134,6 +134,8 @@ export type Pack = {
   nameRegion?: Record<string, string>
   /** Pictures for rooms the game names only when it generates them, by displayed name. */
   nameArt?: Record<string, string>
+  /** The game's printed matter, for the player to browse (the manual, the lore booklet). */
+  documents?: { title: string; file: string; note?: string }[]
   /** Where artwork lives, relative to the pack. */
   artBase?: string
 }

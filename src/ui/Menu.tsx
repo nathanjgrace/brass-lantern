@@ -107,6 +107,13 @@ export function Menu({ ctl, open, onClose, go }: { ctl: GameController; open: bo
         <span>Show exits I haven't tried on the map<small>{mapDefault ? 'This game draws them on its own map, so they are on.' : 'Off by default: some exits are meant to be found.'}</small></span>
       </label>
 
+      {(ctl.pack.documents?.length || 0) > 0 && <>
+        <h3 class="label">In the box</h3>
+        <ul class="menu-list">
+          {ctl.pack.documents!.map((d, i) => <li key={d.file}><button onClick={() => go(`doc:${i}` as Overlay)}><span>{d.title}</span></button></li>)}
+        </ul>
+      </>}
+
       <h3 class="label">This play-through</h3>
       <p class="tally">Hints used so far: <b>{ctl.hintsUsed()}</b></p>
       <ul class="menu-list">

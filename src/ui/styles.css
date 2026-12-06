@@ -248,6 +248,10 @@ kbd { font: 500 11px var(--sans); color: var(--muted); border: 1px solid var(--l
 
 .scrim { position: fixed; inset: 0; background: rgba(6, 8, 12, .55); backdrop-filter: blur(3px); display: grid; place-content: center; z-index: 40; animation: fadeIn .2s; }
 .dialog { width: min(480px, 92vw); max-height: 80vh; overflow-y: auto; background: var(--bg-2); border: 1px solid var(--line-2); border-radius: 14px; padding: 16px 18px 18px; box-shadow: 0 40px 80px -30px #000; animation: popIn .25s var(--ease); }
+.docview { width: min(1100px, 94vw); height: 90vh; max-height: 90vh; display: flex; flex-direction: column; }
+.docview .dialog-head { gap: 10px; }
+.docframe { flex: 1; width: 100%; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.docnote { margin: 0 0 8px; }
 .dialog-head { display: flex; align-items: center; margin-bottom: 10px; }
 .dialog-head h2 { margin: 0; flex: 1; font-family: var(--display); font-size: 16px; letter-spacing: .06em; }
 .dialog-form { display: flex; gap: 8px; }

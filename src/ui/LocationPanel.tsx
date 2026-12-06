@@ -4,7 +4,6 @@ import { useState } from 'preact/hooks'
 import type { GameController } from './controller.ts'
 import { evaluate, type Thing } from '../pack/state.ts'
 import { ArtTile, look } from './Art.tsx'
-import { SceneArt, guessRecipe } from './scene/SceneArt.tsx'
 
 export function LocationArt({ ctl }: { ctl: GameController }) {
   const s = ctl.state.value
@@ -15,13 +14,22 @@ export function LocationArt({ ctl }: { ctl: GameController }) {
   const region = info?.region ? ctl.pack.regions?.[info.region] : undefined
   // The picture: a state of the room first (rug moved, door open), then the room's own, then by name.
   const variant = info?.variants?.find(v => evaluate(v.when, ctl.story.z, ctl.idx, ctl.tracker))
-  const art = ctl.artUrl(variant?.art || info?.art || ctl.pack.nameArt?.[loc.name])
-  const recipe = info?.scene || region?.scene || guessRecipe(loc.name)
+  // A room with no checked picture of its own borrows its region's; with neither, it shows none.
+  // (No guessing from the room's name: a wrong picture is worse than no picture.)
+  const regionArt = region?.art || ctl.pack.regions?.[regionOfName(ctl, loc.name) || '']?.art
+  const art = ctl.artUrl(variant?.art || info?.art || ctl.pack.nameArt?.[loc.name] || regionArt)
+  if (!art || failed === art) return null
   return (
-    <div class="loc-art" key={`${loc.room}-${art || ''}`}>
-      {art && failed !== art ? <img src={art} alt="" onError={() => setFailed(art)} /> : <SceneArt recipe={recipe} seed={loc.room} />}
+    <div class="loc-art" key={`${loc.room}-${art}`}>
+      <img src={art} alt="" onError={() => setFailed(art)} />
     </div>
   )
+}
+
+/** The region id for a room the game names at run time (matched through the pack's name table). */
+function regionOfName(ctl: GameController, name: string): string | undefined {
+  const label = ctl.pack.nameRegion?.[name]
+  return label ? Object.entries(ctl.pack.regions || {}).find(([, r]) => r.name === label)?.[0] : undefined
 }
 
 export function RoomHeader({ ctl }: { ctl: GameController }) {

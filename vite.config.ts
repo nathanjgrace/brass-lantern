@@ -15,6 +15,8 @@ function privateFiles(): Plugin {
         const p = normalize(resolve(root, '.' + decodeURIComponent((req.url || '').split('?')[0])))
         if (!p.startsWith(root + '/') || !existsSync(p) || !statSync(p).isFile()) return next()
         res.setHeader('Cache-Control', 'no-store')
+        const type = ({ pdf: 'application/pdf', json: 'application/json', webp: 'image/webp', png: 'image/png', txt: 'text/plain; charset=utf-8' } as Record<string, string>)[p.split('.').pop() || '']
+        if (type) res.setHeader('Content-Type', type)
         createReadStream(p).pipe(res)
       })
     },

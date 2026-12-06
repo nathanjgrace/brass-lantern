@@ -8,7 +8,10 @@ import { chromium } from 'playwright'
 const [packDir] = process.argv.slice(2)
 const manifest = JSON.parse(readFileSync(join(packDir, 'art/manifest.json'), 'utf8'))
 const rawDir = join('private/art-raw', basename(packDir))
-const todo = manifest.images.filter(im => {
+const reviewFile = join(rawDir, 'review.json')
+const approved = existsSync(reviewFile) ? JSON.parse(readFileSync(reviewFile, 'utf8')).approved : []
+// Only pictures that passed review go into the pack.
+const todo = manifest.images.filter(im => approved.includes(im.out)).filter(im => {
   const raw = join(rawDir, im.out.replace(/\.\w+$/, '.jpg')), out = join(packDir, 'art', im.out)
   return existsSync(raw) && (!existsSync(out) || statSync(out).mtimeMs < statSync(raw).mtimeMs)
 })

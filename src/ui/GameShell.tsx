@@ -16,7 +16,7 @@ import { Menu } from './Menu.tsx'
 import { SaveDialog, LoadDialog, FileDialog, ConfirmDialog } from './Dialogs.tsx'
 import { Icon } from './Icon.tsx'
 
-export type Overlay = null | 'menu' | 'hints' | 'map' | 'save' | 'load' | 'restart' | 'title'
+export type Overlay = null | 'menu' | 'hints' | 'map' | 'save' | 'load' | 'restart' | 'title' | `doc:${number}`
 
 const KEYS: Record<string, string> = { Enter: 'return', ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Escape: 'escape', Backspace: 'delete' }
 const INTERACTIVE = 'button, a, input, textarea, select, summary, [role="button"], .dialog, .sheet, .map'
@@ -73,6 +73,23 @@ export function GameShell({ ctl, onTitle }: { ctl: GameController; onTitle: () =
     {overlay === 'title' && <ConfirmDialog title="Leave the game?" body="Your place is autosaved; Continue on the title screen brings you back here."
       yes="Go to title screen" onYes={() => { setOverlay(null); onTitle() }} onNo={() => setOverlay(null)} />}
     {ctl.filePrompt.value && <FileDialog ctl={ctl} />}
+    {typeof overlay === 'string' && overlay.startsWith('doc:') && (() => {
+      const d = ctl.pack.documents?.[+overlay.slice(4)]
+      if (!d) return null
+      const url = ctl.fileUrl(d.file)
+      return (
+        <div class="scrim" onClick={e => { if (e.target === e.currentTarget) setOverlay(null) }}>
+          <div class="dialog docview" role="dialog" aria-label={d.title}>
+            <header class="dialog-head"><h2>{d.title}</h2>
+              <a class="btn" href={url} target="_blank" rel="noopener">Open in a new tab</a>
+              <button class="iconbtn" onClick={() => setOverlay(null)} title="Close (Esc)"><Icon name="close" /></button>
+            </header>
+            {d.note && <p class="dialog-note docnote">{d.note}</p>}
+            <iframe class="docframe" src={url} title={d.title} />
+          </div>
+        </div>
+      )
+    })()}
     {overlay === 'map' && !classic && (
       <div class="scrim" onClick={e => { if (e.target === e.currentTarget) setOverlay(null) }}>
         <div class="map-callout"><MapPanel ctl={ctl} expanded onExpand={() => setOverlay(null)} /></div>

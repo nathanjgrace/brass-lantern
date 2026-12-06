@@ -11,10 +11,12 @@ const manifest = JSON.parse(readFileSync(join(packDir, 'art/manifest.json'), 'ut
 const rawDir = join('private/art-raw', basename(packDir))
 const max = +(maxArg || 1e9)
 // Extra rows are requested below the picture and trimmed off later (the free tier marks that strip).
-const SIZES = { item: [448, 448 + 48], room: [640, 400 + 48] }
+const SIZES = { item: [448, 448 + 48], being: [448, 448 + 48], room: [640, 400 + 48] }
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) % 1000000 }
 
+const reviewFile = join(rawDir, 'review.json')
+const review = () => (existsSync(reviewFile) ? JSON.parse(readFileSync(reviewFile, 'utf8')) : { approved: [], attempts: {} })
 let made = 0
 for (const im of manifest.images) {
   if (made >= max) break
@@ -23,7 +25,10 @@ for (const im of manifest.images) {
   const [w, h] = SIZES[im.size || 'item']
   const style = manifest.styles[im.size || 'item']
   const prompt = style.replace('{subject}', im.prompt)
-  const seed = im.seed ?? hash(im.seedOf || im.out)
+  // A rejected picture is tried again with a different seed.
+  const tries = review().attempts[im.out] || 0
+  if (tries > 4) continue
+  const seed = (im.seed ?? hash(im.seedOf || im.out)) + tries * 7919
   const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=${w}&height=${h}&seed=${seed}&nologo=true`
   for (let attempt = 0; attempt < 6; attempt++) {
     try {

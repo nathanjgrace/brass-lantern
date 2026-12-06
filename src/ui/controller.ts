@@ -502,5 +502,8 @@ export class GameController {
   /** The map sheet's display name. */
   layerName(layer: string) { return this.pack.layers?.[layer]?.name ?? this.tracker.layerNames[layer] ?? '' }
 
+  /** A file that ships with the pack (a manual, a font table). */
+  fileUrl(path: string) { return `${this.packBase}${path}` }
+
   artUrl(path?: string) { return path ? `${this.packBase}${this.pack.artBase || ''}${path}` : undefined }
 }

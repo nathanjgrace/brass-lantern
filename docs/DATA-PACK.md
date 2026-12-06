@@ -52,7 +52,10 @@ live in `private/packs/` and are only served by the dev server; they never enter
   first match wins. **nameArt** maps displayed room names to pictures for rooms a game
   names only when it generates them. `art/manifest.json` lists every picture with the
   prompt it was generated from.
-- **regions** and **layers**: names, tints, map decorations such as the house outline.
+- **regions** and **layers**: names, tints, map decorations such as the house outline. A region may carry
+  `art`, shown for its rooms that have no picture of their own.
+- **documents**: what came in the box (`title`, `file` relative to the pack, optional `note`); listed in
+  the menu and opened in a viewer on request.
 - **hints**: sections of questions. Each question has `when` (the puzzle is in play, so
   the question appears), optional `done` (solved, so it dims), and graduated `clues`,
   vaguest first, stored rot13 so reading the file does not spoil anything by accident.
