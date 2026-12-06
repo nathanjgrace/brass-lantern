@@ -8,7 +8,7 @@ import { ArtTile, look } from './Art.tsx'
 export function LocationArt({ ctl }: { ctl: GameController }) {
   const s = ctl.state.value
   const loc = ctl.location.value
-  const [failed, setFailed] = useState<string | null>(null)
+  const [failed, setFailed] = useState<string[]>([])
   if (!s || !loc) return null
   const info = s.roomInfo
   const region = info?.region ? ctl.pack.regions?.[info.region] : undefined
@@ -17,11 +17,12 @@ export function LocationArt({ ctl }: { ctl: GameController }) {
   // A room with no checked picture of its own borrows its region's; with neither, it shows none.
   // (No guessing from the room's name: a wrong picture is worse than no picture.)
   const regionArt = region?.art || ctl.pack.regions?.[regionOfName(ctl, loc.name) || '']?.art
-  const art = ctl.artUrl(variant?.art || info?.art || ctl.pack.nameArt?.[loc.name] || regionArt)
-  if (!art || failed === art) return null
+  // If the picture for a state is not made yet, the room's ordinary picture stands in.
+  const art = [variant?.art, info?.art, ctl.pack.nameArt?.[loc.name], regionArt].map(a => ctl.artUrl(a)).find(a => a && !failed.includes(a))
+  if (!art) return null
   return (
     <div class="loc-art" key={`${loc.room}-${art}`}>
-      <img src={art} alt="" onError={() => setFailed(art)} />
+      <img src={art} alt="" onError={() => setFailed(f => [...f, art])} />
     </div>
   )
 }

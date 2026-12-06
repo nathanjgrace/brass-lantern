@@ -5,22 +5,30 @@ import type { Thing } from '../pack/state.ts'
 import { ArtTile, look } from './Art.tsx'
 import { Icon } from './Icon.tsx'
 
-const tagsOf = (t: Thing) => [t.worn && 'worn', t.wielded && 'wielded', t.lit && 'lit', t.open !== undefined && (t.open ? 'open' : 'closed')].filter(Boolean) as string[]
+const tagsOf = (t: Thing) => [t.lit && 'lit', t.open !== undefined && (t.open ? 'open' : 'closed')].filter(Boolean) as string[]
 
+/** What you have, in three lists: in your hands to fight with, on your body, and carried. */
 export function InventoryPanel({ ctl }: { ctl: GameController }) {
-  const inv = ctl.state.value?.inventory || []
+  const s = ctl.state.value
+  const inv = s?.inventory || []
+  const purse = (s?.meters || []).filter(m => m.carried)
   const [open, setOpen] = useState<number | null>(null)
   // The card follows the item: if it leaves your hands, the card closes.
   const flat = (ts: Thing[]): Thing[] => ts.flatMap(t => [t, ...flat(t.contents)])
   const shown = open !== null ? flat(inv).find(t => t.obj === open) : undefined
+  const wielded = inv.filter(t => t.wielded), worn = inv.filter(t => t.worn && !t.wielded), carried = inv.filter(t => !t.worn && !t.wielded)
+  const list = (ts: Thing[]) => <ul class="inv-list">{ts.map(t => <InvItem ctl={ctl} t={t} depth={0} key={t.obj} onOpen={setOpen} />)}</ul>
   return (
-    <section class="panel inventory">
-      <header class="panel-head"><h3 class="label">Carrying</h3><span class="count">{inv.length || ''}</span></header>
-      {inv.length === 0
-        ? <p class="empty">Nothing.</p>
-        : <ul class="inv-list">{inv.map(t => <InvItem ctl={ctl} t={t} depth={0} key={t.obj} onOpen={setOpen} />)}</ul>}
-      {shown && <ItemCard ctl={ctl} t={shown} onClose={() => setOpen(null)} />}
-    </section>
+    <>
+      <section class="panel inventory">
+        <header class="panel-head"><h3 class="label">Carrying</h3><span class="count">{carried.length || ''}</span></header>
+        {carried.length === 0 && purse.length === 0 ? <p class="empty">Nothing.</p> : list(carried)}
+        {purse.map(m => <div class="purse" key={m.label}><span class="purse-coin" aria-hidden="true" /><span class="inv-name">{m.label}</span><b>{m.value}</b></div>)}
+        {shown && <ItemCard ctl={ctl} t={shown} onClose={() => setOpen(null)} />}
+      </section>
+      {wielded.length > 0 && <section class="panel inventory"><header class="panel-head"><h3 class="label">Wielding</h3></header>{list(wielded)}</section>}
+      {worn.length > 0 && <section class="panel inventory"><header class="panel-head"><h3 class="label">Wearing</h3><span class="count">{worn.length}</span></header>{list(worn)}</section>}
+    </>
   )
 }
 

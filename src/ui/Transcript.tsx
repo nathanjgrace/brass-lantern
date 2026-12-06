@@ -34,7 +34,7 @@ function Turn({ e, latest }: { e: Entry; latest: boolean }) {
       {e.command !== undefined && <div class="cmd"><span class="cmd-caret">›</span>{e.command || <em>(enter)</em>}</div>}
       {e.paras.map((p, i) => p.heading
         ? <h3 class="room-heading" key={i}>{p.text}</h3>
-        : <p class={`para ${STYLE[p.style] || ''}`} key={i}>{p.text}</p>)}
+        : <p class={`para ${STYLE[p.style] || ''}`} key={i}>{p.spans ? p.spans.map((x, k) => STYLE[x.style] ? <span class={STYLE[x.style]} key={k}>{x.t}</span> : x.t) : p.text}</p>)}
       {e.moved && <div class="moved"><span>{e.moved.name}</span></div>}
       {e.scoreDelta ? <div class={`score-note ${e.scoreDelta < 0 ? 'neg' : ''}`}>{e.scoreDelta > 0 ? '+' : ''}{e.scoreDelta} points</div> : null}
       {e.note && <p class="aside">{e.note}</p>}

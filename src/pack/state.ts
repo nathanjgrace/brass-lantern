@@ -30,7 +30,7 @@ export type GameState = {
   inventory: Thing[]
   creatures: CreatureView[]
   stats: { id: string; label: string; value: number; max?: number }[]
-  meters: { label: string; value: number; max?: number }[]
+  meters: { label: string; value: number; max?: number; carried?: boolean }[]
   /** False until the player is standing in a real room (title screens, character setup). */
   inPlay: boolean
   visited: Set<number>
@@ -196,7 +196,7 @@ export function snapshot(z: ZMem, idx: PackIndex, t: Tracker): GameState {
     meters: [
       ...(m.score ? [{ label: 'Score', value: read(z, m.score, idx), max: m.maxScore }] : []),
       ...(m.moves ? [{ label: 'Moves', value: read(z, m.moves, idx) }] : []),
-      ...(m.meters || []).map(x => ({ label: x.label, value: read(z, x.source, idx) })),
+      ...(m.meters || []).map(x => ({ label: x.label, value: read(z, x.source, idx), carried: x.carried })),
     ],
     inPlay,
     stats: (m.stats || []).map(s => ({ id: s.id, label: s.label, value: read(z, s.source, idx), max: s.max ? read(z, s.max, idx) : undefined })),

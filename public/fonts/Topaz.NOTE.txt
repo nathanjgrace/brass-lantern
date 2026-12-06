@@ -1,0 +1,4 @@
+Topaz_a500.ttf is "Topaz a500 v1.0", the Kickstart 1.x face of the Amiga 500 and 1000, from
+"Multi Platform Amiga Fonts" by TrueSchool Ascii (dMG), https://github.com/rewtnull/amigafonts.
+The package carries no licence statement; it is distributed freely by its authors. Included
+here unmodified, with credit, at the site owner's decision.

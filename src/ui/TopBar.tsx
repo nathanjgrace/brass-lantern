@@ -15,7 +15,7 @@ export function TopBar({ ctl, overlay, toggle }: { ctl: GameController; overlay:
         {pack.subtitle && <span class="brand-sub">{pack.subtitle}</span>}
       </div>
       <div class="meters">
-        {playing && s?.meters.map(m => (
+        {playing && s?.meters.filter(m => !m.carried).map(m => (
           <div class="meter" key={m.label}>
             <span class="meter-label">{m.label}</span>
             <span class="meter-value">{m.value}{m.max ? <small>/{m.max}</small> : null}</span>

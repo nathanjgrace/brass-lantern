@@ -14,7 +14,9 @@ import { saves, settings, loadLocal, saveLocal } from './store.ts'
 import { SYSTEMS } from './systems.ts'
 import { playSound } from './sound.ts'
 
-export type Line = { text: string; style: string; heading?: boolean }
+export type Span = { t: string; style: string }
+/** A paragraph. `spans` is present only when the game changed style part-way through it. */
+export type Line = { text: string; style: string; heading?: boolean; spans?: Span[] }
 export type Entry = {
   id: number
   /** What the player typed to produce this output. */
@@ -55,18 +57,25 @@ export const DIR_WORD: Record<string, string> = { n: 'north', s: 'south', e: 'ea
 const CELL: [number, number] = [2, 1.25]
 
 function tidy(paras: Para[]): Line[] {
-  const out: Line[] = []
+  const out: (Line & { spans: Span[] })[] = []
   for (const p of paras) {
     const runs = p.runs.filter(r => r.style !== 'input')          // we show the command ourselves
-    const text = runs.map(r => r.text).join('')
-    const style = runs.find(r => r.text.trim())?.style || 'normal'
-    if (p.append && out.length) out[out.length - 1].text += text
-    else out.push({ text, style })
+    const spans = runs.map(r => ({ t: r.text, style: r.style || 'normal' }))
+    if (p.append && out.length) out[out.length - 1].spans.push(...spans)
+    else out.push({ text: '', style: 'normal', spans })
   }
-  return out.map(l => ({ ...l, text: l.style === 'preformatted' ? l.text.replace(/\s+$/, '') : l.text.trim() })).filter(l => l.text.trim())
+  return out.map(l => {
+    const inked = l.spans.filter(x => x.t.trim())
+    const mixed = inked.some(x => x.style !== inked[0].style)
+    const style = mixed ? 'normal' : inked[0]?.style || 'normal'
+    // Trim the ends without losing which words the game set in bold or italics (magic words, names).
+    const spans = l.spans.map(x => ({ ...x }))
+    if (style !== 'preformatted') while (spans.length && !(spans[0].t = spans[0].t.replace(/^\s+/, ''))) spans.shift()
+    while (spans.length && !(spans[spans.length - 1].t = spans[spans.length - 1].t.replace(/\s+$/, ''))) spans.pop()
+    return { text: spans.map(x => x.t).join(''), style, spans: mixed ? spans : undefined }
+  }).filter(l => l.text.trim())
 }
 
-/** The game's output line for line, minus the final prompt, keeping each run's attributes. */
 function rawLines(runs: RawRun[]): RawRun[][] {
   const out: RawRun[][] = [[]]
   for (const r of runs) {

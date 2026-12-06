@@ -23,7 +23,9 @@ live in `private/packs/` and are only served by the dev server; they never enter
 - **description**: where the current room's text comes from. `look` (default): a LOOK
   on a throwaway copy of the machine each turn. `box`: the game draws its own description
   window (Beyond Zork) and the interface reads it from the screen model.
-- **map**: `showUnexploredExits`, on only when the game itself shows exits (Beyond Zork).
+- **map** (see also `chart()` in src/pack/nativemap.ts: with `source: "native"` the interface lays every room out
+  once from the game's exit tables and passage lengths, so rooms never move as you walk, and shows the
+  rooms next door as blank boxes): `showUnexploredExits`, on only when the game itself shows exits (Beyond Zork).
   `source: "native"` draws the map from the game's own map data (src/pack/nativemap.ts follows
   Beyond Zork's CLOSE-MAP walk: visited rooms, exits the designers marked, and their chosen
   passage lengths), so the layout always agrees with the game's own map; the small map uses

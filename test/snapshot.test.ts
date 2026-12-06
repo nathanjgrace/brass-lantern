@@ -77,4 +77,15 @@ test('beyondzork: the map follows the game\'s own map data', { skip: !existsSync
   assert.ok(r0 >= 0, 'the game drew its you-are-here box')
   const cell = (n: { x: number; y: number }) => s.cell(r0 + n.y, c0 + n.x).ch.charCodeAt(0)
   for (const r of ['Hilltop', 'Wharf', 'Outside Pub']) assert.ok([37, 92, 93, 94].includes(cell(at(r))), `${r}: ${cell(at(r))}`)
+  // The chart places the same rooms the same way wherever you stand, and adds what lies next door.
+  const { chart } = await import('../src/pack/nativemap.ts')
+  const here = z.glob(150)
+  const c1 = chart(z, here, spec, [], true)
+  const hilltop = z.children(183).find(r => z.name(r) === 'Hilltop')!
+  const c2 = chart(z, hilltop, spec, [], true)
+  const p = (c: typeof c1, name: string) => { const n = c.nodes.find(n => z.name(n.room) === name)!; return [n.x, n.y] }
+  for (const r of ['Hilltop', 'Cove', 'Wharf', 'Outside Pub']) assert.deepEqual(p(c1, r), p(c2, r), r)
+  assert.ok(p(c1, 'Wharf')[0] > p(c1, 'Cove')[0] && p(c1, 'Outside Pub')[1] > p(c1, 'Cove')[1])
+  assert.ok(c1.nodes.some(n => !n.visited), 'rooms next door are charted before you enter them')
+  assert.ok(!chart(z, here, spec, [], false).nodes.some(n => !n.visited))
 })

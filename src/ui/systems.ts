@@ -26,6 +26,8 @@ export type System = {
   mono?: boolean
   /** How close the typeface is to the real machine's. */
   fidelity: 'exact' | 'close' | 'stand-in'
+  /** The typeface is a bitmap drawn for this many pixels of height: sizes snap so every dot lands on whole screen pixels. */
+  pixel?: number
 }
 
 export const SYSTEMS: System[] = [
@@ -39,22 +41,22 @@ export const SYSTEMS: System[] = [
     interpreter: 2, cols: 40, font: "'PrintChar21', 'VT323', monospace", aspect: 1.0, line: 1.0, bg: '#06120a', fg: '#41ff7a',
     barBg: '#41ff7a', barFg: '#06120a', surround: '#cfc8b4', chrome: 'crt', glow: 'rgba(65,255,122,.45)', mono: true, fidelity: 'exact' },
   { id: 'atari800', name: 'Atari 800', year: 1981, note: 'Pale blue on blue, forty columns.',
-    interpreter: 6, cols: 40, font: "'PetMe64', monospace", aspect: 1.0, line: 1.0, bg: '#1f4f85', fg: '#a8d4ff',
+    interpreter: 6, cols: 40, font: "'PetMe64', monospace", aspect: 1.0, line: 1.0, pixel: 8, bg: '#1f4f85', fg: '#a8d4ff',
     barBg: '#a8d4ff', barFg: '#1f4f85', surround: '#0d0f12', chrome: 'border', fidelity: 'stand-in' },
   { id: 'c64', name: 'Commodore 64', year: 1982, note: 'The best-selling home computer, and plenty of Zork with it.',
-    interpreter: 8, cols: 40, font: "'PetMe64', monospace", aspect: 1.0, line: 1.0, bg: '#40318d', fg: '#a59ef5',
+    interpreter: 8, cols: 40, font: "'PetMe64', monospace", aspect: 1.0, line: 1.0, pixel: 8, bg: '#40318d', fg: '#a59ef5',
     barBg: '#a59ef5', barFg: '#40318d', surround: '#7869c4', chrome: 'border', fidelity: 'exact' },
   { id: 'ibmpc', name: 'IBM PC', year: 1982, note: 'Grey on black in eighty columns.',
-    interpreter: 6, cols: 80, font: "'IBM VGA', monospace", aspect: 0.5, line: 1.0, bg: '#000000', fg: '#aaaaaa',
+    interpreter: 6, cols: 80, font: "'IBM VGA', monospace", aspect: 0.5, line: 1.0, pixel: 16, bg: '#000000', fg: '#aaaaaa',
     barBg: '#aaaaaa', barFg: '#000000', surround: '#2a2a2a', chrome: 'crt', fidelity: 'exact' },
   { id: 'mac', name: 'Macintosh', year: 1984, note: 'Black on white, in a window.',
     interpreter: 3, cols: 80, font: "'IBM Plex Mono', 'Monaco', monospace", aspect: 0.6, line: 1.28, bg: '#ffffff', fg: '#000000',
     barBg: '#000000', barFg: '#ffffff', surround: '#8f8f8f', chrome: 'mac', mono: true, fidelity: 'stand-in' },
   { id: 'atarist', name: 'Atari ST', year: 1985, note: 'High-resolution monochrome under GEM.',
-    interpreter: 5, cols: 80, font: "'IBM VGA', monospace", aspect: 0.5, line: 1.0, bg: '#ffffff', fg: '#000000',
+    interpreter: 5, cols: 80, font: "'IBM VGA', monospace", aspect: 0.5, line: 1.0, pixel: 16, bg: '#ffffff', fg: '#000000',
     barBg: '#000000', barFg: '#ffffff', surround: '#3fa33f', chrome: 'gem', mono: true, fidelity: 'close' },
-  { id: 'amiga', name: 'Amiga', year: 1986, note: 'Workbench blue. Beyond Zork looked its best here.',
-    interpreter: 4, cols: 80, font: "'Topaz', 'IBM VGA', monospace", aspect: 0.5, line: 1.0, bg: '#0055aa', fg: '#ffffff',
+  { id: 'amiga', name: 'Amiga', year: 1986, note: 'Workbench blue and the Amiga 500\'s own Topaz. Beyond Zork looked its best here.',
+    interpreter: 4, cols: 80, font: "'Topaz', 'IBM VGA', monospace", aspect: 0.5, line: 1.0, bg: '#0055aa', fg: '#ffffff', pixel: 16,
     barBg: '#ffffff', barFg: '#0055aa', surround: '#0055aa', chrome: 'amiga', fidelity: 'exact' },
   { id: 'unix', name: 'Unix terminal', year: 1995, note: 'Frotz in an xterm: how most people have played since.',
     interpreter: 6, cols: 80, font: "ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace", aspect: 0.6, line: 1.3, bg: '#101010', fg: '#d8d8d8',

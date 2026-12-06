@@ -86,3 +86,77 @@ export function nativeMap(z: ZMem, here: number, spec: NativeSpec, window: [numb
   const shown = new Set(nodes.map(n => n.room))
   return { nodes, links: links.filter(l => shown.has(l.a)).map(l => (l.b !== undefined && !shown.has(l.b) ? { ...l, b: undefined, kind: 'stub' as const } : l)) }
 }
+
+// ---- the chart: the same data, laid out once and for all -----------------------------
+// The game's own map is drawn afresh from wherever you stand and shows a passage only once
+// you have walked it, so it shifts as you move. The chart reads the same exit tables and the
+// same passage lengths but places every room of the connected country from one fixed corner,
+// so a room never moves; rooms you have not entered yet appear as blank boxes beside the
+// ones you have, and where you stand is marked.
+export type ChartNode = { room: number; x: number; y: number; visited: boolean; up: boolean; down: boolean }
+export type ChartLink = { a: number; dir: string; b?: number; kind: 'open' | 'stub' | 'shut' }
+export type Chart = { nodes: ChartNode[]; links: ChartLink[] }
+export type Walked = { from: number; dir: string; to: number }
+
+export function chart(z: ZMem, here: number, spec: NativeSpec, walked: Walked[], unexplored: boolean): Chart {
+  const exit = (room: number, prop: number) => {
+    const p = z.propList(room).get(prop)
+    if (!p || p[1] !== 2) return null
+    const t = z.w(p[0])
+    return t ? { type: z.b(t), len: z.b(t + 1), dest: z.w(t + 2), data: z.w(t + 4) } : null
+  }
+  const rooms = z.children(spec.roomsParent).slice().sort((a, b) => a - b)
+  const isRoom = new Set(rooms)
+  type Edge = { a: number; d: number; b: number; cells: number; shut: boolean }
+  const edges: Edge[] = []
+  const loose: { a: number; d: number; shut: boolean }[] = []       // exits whose far end is not known
+  for (const a of rooms) for (let d = 0; d < 8; d++) {
+    const e = exit(a, spec.dirProps[d])
+    if (!e || e.type < CONNECT || e.type === SORRY || e.type >= SHADOW) continue
+    const len = e.len & 127
+    const cells = Math.max(1, len + (len & 0xfe))
+    const shut = e.type === DCONNECT && !!e.data && !z.attr(e.data, spec.openAttr)
+    const b = e.type === FCONNECT ? walked.find(w => w.from === a && w.dir === DIRS[d])?.to : e.dest
+    if (b === a) continue
+    if (b && isRoom.has(b)) edges.push({ a, d, b, cells, shut })
+    else if (e.type !== FCONNECT || len) loose.push({ a, d, shut })
+  }
+  // The country you are in: everything joined to this room by a passage, either way.
+  const country = new Set<number>([here])
+  for (let grew = true; grew;) {
+    grew = false
+    for (const e of edges) if (country.has(e.a) !== country.has(e.b)) { country.add(e.a); country.add(e.b); grew = true }
+  }
+  // Place from the lowest-numbered room, so the picture is the same wherever you stand.
+  const pos = new Map<number, { x: number; y: number }>()
+  const clear = (x: number, y: number) => { for (const p of pos.values()) if (Math.abs(p.x - x) < 4 && Math.abs(p.y - y) < 3) return false; return true }
+  pos.set(Math.min(...country), { x: 0, y: 0 })
+  for (let grew = true; grew;) {
+    grew = false
+    for (const e of edges) {
+      const pa = pos.get(e.a), pb = pos.get(e.b), k = e.cells + 3
+      if (pa && !pb) { const x = pa.x + XOFF[e.d] * k, y = pa.y + YOFF[e.d] * k; if (clear(x, y)) { pos.set(e.b, { x, y }); grew = true } }
+      else if (pb && !pa && country.has(e.a)) { const x = pb.x - XOFF[e.d] * k, y = pb.y - YOFF[e.d] * k; if (clear(x, y)) { pos.set(e.a, { x, y }); grew = true } }
+    }
+  }
+  const been = (r: number) => r === here || z.attr(r, spec.visitedAttr)
+  const shown = new Set<number>([...pos.keys()].filter(been))
+  if (unexplored) for (const e of edges) if (pos.has(e.a) && pos.has(e.b) && been(e.a)) shown.add(e.b)
+  const vertical = (room: number, prop: number) => {
+    const e = exit(room, prop)
+    if (!e || e.type < CONNECT || e.type === SORRY || e.type >= SHADOW) return false
+    for (const dp of spec.dirProps) { const o = exit(room, dp); if (o && o.type === e.type && o.dest === e.dest && (o.len & 127) === (e.len & 127)) return false }
+    if (e.type === DCONNECT) return !e.data || z.attr(e.data, spec.openAttr) || unexplored
+    return e.type !== FCONNECT || (e.len & 127) > 0
+  }
+  const nodes: ChartNode[] = [...shown].map(room => ({ room, ...pos.get(room)!, visited: been(room),
+    up: been(room) && vertical(room, spec.upProp), down: been(room) && vertical(room, spec.downProp) }))
+  const links: ChartLink[] = []
+  for (const e of edges) {
+    if (!shown.has(e.a) || !shown.has(e.b) || !(been(e.a) || been(e.b))) continue
+    if (links.some(l => (l.a === e.a && l.b === e.b) || (l.a === e.b && l.b === e.a))) continue
+    links.push({ a: e.a, dir: DIRS[e.d], b: e.b, kind: e.shut ? 'shut' : 'open' })
+  }
+  if (unexplored) for (const l of loose) if (shown.has(l.a) && been(l.a)) links.push({ a: l.a, dir: DIRS[l.d], kind: l.shut ? 'shut' : 'stub' })
+  return { nodes, links }
+}

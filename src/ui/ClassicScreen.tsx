@@ -89,7 +89,10 @@ export function ClassicScreen({ ctl, system, inline }: { ctl: GameController; sy
       const w = el.clientWidth - chromeW, h = el.clientHeight - chromeH
       const byW = w / (cols * (ratio || system.aspect))
       const byH = h / (rows * system.line)
-      setSize(Math.max(7, Math.min(inline ? 18 : 44, Math.floor(Math.min(byW, byH) * 10) / 10)))
+      let size = Math.max(7, Math.min(inline ? 18 : 44, Math.floor(Math.min(byW, byH) * 10) / 10))
+      // A bitmap face stays sharp only where each of its dots covers a whole number of screen pixels.
+      if (system.pixel && !inline) { const step = system.pixel / (window.devicePixelRatio || 1); size = Math.max(step, Math.floor(Math.min(byW, byH, 64) / step) * step) }
+      setSize(size)
     }
     fit()
     const ro = new ResizeObserver(fit)

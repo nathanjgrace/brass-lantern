@@ -121,7 +121,8 @@ export type Pack = {
     /** Objects that hold things not physically present (global scenery). */
     ignoreParents?: number[]
     /** Extra numbers for the top bar (Beyond Zork's zorkmids). */
-    meters?: { label: string; source: Source }[]
+    /** Counters shown in the bar; `carried` ones (money) show with what you carry instead. */
+    meters?: { label: string; source: Source; carried?: boolean }[]
     /** Player stats (Beyond Zork), each with an optional maximum. */
     stats?: { id: string; label: string; source: Source; max?: Source }[]
   }

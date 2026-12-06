@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import type { GameController } from './controller.ts'
 import { decodeExits, type Exit } from '../pack/exits.ts'
-import { nativeMap } from '../pack/nativemap.ts'
+import { chart } from '../pack/nativemap.ts'
 import { settings } from './store.ts'
 import { Icon } from './Icon.tsx'
 
@@ -23,7 +23,7 @@ const PORT: Record<string, { p: [number, number]; v: [number, number]; tag?: str
   land: { p: [0, BH / 2], v: [0, 1] },
 }
 
-type Node = { room: number; x: number; y: number; name: string; current: boolean; up?: boolean; down?: boolean }
+type Node = { room: number; x: number; y: number; name: string; current: boolean; up?: boolean; down?: boolean; ghost?: boolean }
 // One cell of the game's own map, in pixels: a room is three cells across, so boxes just clear each other.
 const KX = 27, KY = 16
 type Link = { key: string; a: Node; da: string; b?: Node; db?: string; kind: 'pair' | 'oneway' | 'loop' | 'stub'; door?: boolean; shut?: boolean; away?: string; straight?: boolean }
@@ -66,12 +66,12 @@ export function MapPanel({ ctl, expanded, onExpand }: { ctl: GameController; exp
       // The game's own map: same data, same walk, so the same picture, drawn our way.
       const ex = pack.memory.exits
       const prop = (d: string) => +(Object.entries(ex.props).find(([, v]) => v === d)?.[0] || 0)
-      const nm = nativeMap(z, here, { dirProps: ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'].map(prop), upProp: pack.map!.upProp ?? prop('u'),
+      const nm = chart(z, here, { dirProps: ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'].map(prop), upProp: pack.map!.upProp ?? prop('u'),
         downProp: pack.map!.downProp ?? prop('d'), roomsParent: pack.memory.roomsParent, visitedAttr: pack.memory.attrs.visited!,
-        openAttr: ex.openAttr!, litAttr: pack.memory.attrs.lit }, expanded ? null : [17, 11])
+        openAttr: ex.openAttr!, litAttr: pack.memory.attrs.lit }, ctl.tracker.edges, stubs)
       for (const n of nm.nodes) {
-        const name = ctl.roomName(n.room)
-        nodes.set(n.room, { room: n.room, x: n.x * KX, y: n.y * KY, name: name === 'foo' ? '?' : name, current: n.room === here, up: n.up, down: n.down })
+        const name = n.visited ? ctl.roomName(n.room) : ''
+        nodes.set(n.room, { room: n.room, x: n.x * KX, y: n.y * KY, name: name === 'foo' ? '' : name, current: n.room === here, up: n.up, down: n.down, ghost: !n.visited })
       }
       for (const l of nm.links) {
         const a = nodes.get(l.a)!, b = l.b !== undefined ? nodes.get(l.b) : undefined
@@ -124,7 +124,7 @@ export function MapPanel({ ctl, expanded, onExpand }: { ctl: GameController; exp
       else if (pass === 3) { use(r, e.dir); links.push({ key: `${r}${e.dir}`, a, da: e.dir, b, kind: 'oneway', door, shut }) }
     }
     return { nodes: [...nodes.values()], links, layers }
-  }, [s?.turn, s?.room, layer, stubs, Object.keys(ctl.tracker.pos).length])
+  }, [s?.turn, s?.room, layer, stubs, Object.keys(ctl.tracker.pos).length, ctl.tracker.edges.length])
 
   const cur = nodes.find(n => n.current)
   const hereInfo = pack.rooms[here]
@@ -142,7 +142,7 @@ export function MapPanel({ ctl, expanded, onExpand }: { ctl: GameController; exp
     const w = Math.max(maxX - minX, 620) / pan.k, h = Math.max(maxY - minY, 380) / pan.k
     vb = [(minX + maxX) / 2 - w / 2 - pan.x, (minY + maxY) / 2 - h / 2 - pan.y, w, h]
   } else { const w = 380 / pan.k, h = 256 / pan.k; vb = [-w / 2 - pan.x, -h / 2 - pan.y, w, h] }
-  const shift = !expanded && cur && !native ? `translate(${-cur.x}px, ${-cur.y}px)` : 'none'
+  const shift = !expanded && cur ? `translate(${-cur.x}px, ${-cur.y}px)` : 'none'
 
   const onDown = (e: PointerEvent) => { { drag.current = { x: e.clientX, y: e.clientY, px: pan.x, py: pan.y }; (e.currentTarget as Element).setPointerCapture(e.pointerId) } }
   const onMove = (e: PointerEvent) => {
@@ -170,8 +170,12 @@ export function MapPanel({ ctl, expanded, onExpand }: { ctl: GameController; exp
             <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
               <path d="M1 1.5 L9 5 L1 8.5 Z" class="arrowhead" />
             </marker>
+            <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n" />
+              <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
           </defs>
-          <g class="map-world" style={{ transform: shift }}>
+          <g class="map-world" style={{ transform: shift }}><g filter="url(#ink)">
             {(layer && pack.layers?.[layer]?.decor || []).map((d, i) => d.type === 'house'
               ? <g class="decor" key={i}>
                   <rect x={(d.x - (d.w || 1) / 2) * U} y={(d.y - (d.h || 1) / 2) * U} width={(d.w || 1) * U} height={(d.h || 1) * U} rx="4" />
@@ -182,19 +186,33 @@ export function MapPanel({ ctl, expanded, onExpand }: { ctl: GameController; exp
             {nodes.map(n => {
               const lines = wrapName(n.name)
               return (
-                <g class={`room ${n.current ? 'room-here' : ''}`} transform={`translate(${n.x} ${n.y})`} key={n.room}>
-                  <rect x={-BW / 2} y={-BH / 2} width={BW} height={BH} rx="5" />
+                <g class={`room ${n.current ? 'room-here' : ''} ${n.ghost ? 'room-ghost' : ''}`} transform={`translate(${n.x} ${n.y})`} key={n.room}>
+                  <rect x={-BW / 2} y={-BH / 2} width={BW} height={BH} rx="1.5" />
+                  {n.current && <rect class="room-inner" x={-BW / 2 + 3} y={-BH / 2 + 3} width={BW - 6} height={BH - 6} rx="1" />}
                   {lines.map((t, i) => <text y={(i - (lines.length - 1) / 2) * 11 + 3.5} key={i}>{t}</text>)}
                   {n.up && <text class="room-ud" x={BW / 2 - 7} y={-BH / 2 + 9}>▲</text>}
                   {n.down && <text class="room-ud" x={BW / 2 - 7} y={BH / 2 - 3}>▼</text>}
                 </g>
               )
             })}
-          </g>
+          </g></g>
         </svg>
+        <Compass />
         {!nodes.length && <p class="map-empty">Nowhere to chart yet.</p>}
       </div>
     </section>
+  )
+}
+
+/** A compass rose in the corner, as a chart ought to have. */
+function Compass() {
+  return (
+    <svg class="map-compass" viewBox="-30 -34 60 66" aria-hidden="true">
+      <circle r="17" /><circle r="13.5" class="thin" />
+      {[0, 90, 180, 270].map(a => <path key={a} class="pt" transform={`rotate(${a})`} d="M0 -24 L3.6 -3.6 L0 0 L-3.6 -3.6 Z" />)}
+      {[45, 135, 225, 315].map(a => <path key={a} class="pt pt-minor" transform={`rotate(${a})`} d="M0 -14 L2.4 -2.4 L0 0 L-2.4 -2.4 Z" />)}
+      <text y="-26">N</text>
+    </svg>
   )
 }
 
