@@ -216,9 +216,10 @@ export class GameController {
         looked = true
       }
       if (s.room !== this.lastRoom) {
-        if (this.lastRoom) this.learnMove(this.lastRoom, s.room, z)
-        else this.placeRoom(0, s.room, null)
-        moved = { room: s.room, name: s.roomInfo?.title || s.roomName }
+        if (this.lastRoom) {
+          this.learnMove(this.lastRoom, s.room, z)
+          moved = { room: s.room, name: s.roomInfo?.title || s.roomName }
+        } else this.placeRoom(0, s.room, null)
       }
       this.lastRoom = s.room
     }
