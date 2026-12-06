@@ -1,0 +1,3 @@
+Topaz_a1200.ttf is "Topaz a1200 v1.0" from "Multi Platform Amiga Fonts" by TrueSchool Ascii (dMG),
+https://github.com/rewtnull/amigafonts. The package carries no licence statement; it is
+distributed freely by its authors. Included here unmodified, with credit, at the site owner's decision.
