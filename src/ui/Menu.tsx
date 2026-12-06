@@ -115,7 +115,7 @@ export function Menu({ ctl, open, onClose, go }: { ctl: GameController; open: bo
 
       <p class="credits">
         Brass Lantern runs the original story file, unmodified, on the ifvms Z-machine by Dannii Willis with Andrew Plotkin's Glk library.
-        {ctl.pack.story.licence ? ` ${ctl.pack.title}: ${ctl.pack.story.licence}.` : ''} Pictures were generated with Pollinations.ai from descriptions written for this project. Period typefaces: IBM VGA from the Ultimate Oldschool PC Font Pack (VileR, CC BY-SA 4.0), Print Char 21 (Kreative Korporation), and VT323, Sixtyfour and Workbench from Google Fonts.
+        {ctl.pack.story.licence ? ` ${ctl.pack.title}: ${ctl.pack.story.licence}.` : ''} Pictures were generated with Pollinations.ai from descriptions written for this project. Period typefaces: IBM VGA from the Ultimate Oldschool PC Font Pack (VileR, CC BY-SA 4.0), Print Char 21 and Pet Me 64 (Kreative Korporation), and VT323 from Google Fonts.
       </p>
     </aside>
   )
