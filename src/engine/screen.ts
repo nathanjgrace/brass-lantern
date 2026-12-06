@@ -16,6 +16,10 @@ export type Cell = {
 
 const BLANK: Cell = { ch: ' ' }
 
+/** Font 3 (character graphics) as the nearest Unicode shapes, for text outside the cell grid. */
+export const FONT3_UNICODE: Record<number, string> = { 33: '←', 34: '→', 35: '╱', 36: '╲', 38: '▁', 39: '▔', 40: '▏', 41: '▕', 42: '┴', 43: '┬', 44: '├', 45: '┤',
+  46: '└', 47: '┌', 48: '┐', 49: '┘', 54: '█', 55: '▀', 56: '▄', 57: '▌', 58: '▐', 92: '↑', 93: '↓', 94: '↕' }
+
 export class Screen {
   width = 80
   /** Rows the game has split off for the upper window. */

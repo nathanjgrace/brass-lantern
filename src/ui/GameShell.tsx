@@ -97,7 +97,13 @@ export function GameShell({ ctl, onTitle }: { ctl: GameController; onTitle: () =
       <div class="shell shell-modern shell-pregame">
         <TopBar ctl={ctl} overlay={overlay} toggle={toggle} />
         <div class="pregame"><div class="pregame-card"><ClassicScreen ctl={ctl} system={INLINE} inline /></div>
-          {waiting?.type === 'char' && <p class="pregame-hint">The game is waiting for a key.</p>}</div>
+          {waiting?.type === 'char' && (
+            <div class="pregame-keys">
+              <span>The game is waiting for a key: arrow keys to choose, Return to accept.</span>
+              {[['up', '↑'], ['down', '↓'], ['left', '←'], ['right', '→'], ['return', 'Return']].map(([k, label]) =>
+                <button class="btn" tabIndex={-1} onMouseDown={e => e.preventDefault()} onClick={() => ctl.key(k)} key={k}>{label}</button>)}
+            </div>
+          )}</div>
         {overlays}
       </div>
     )

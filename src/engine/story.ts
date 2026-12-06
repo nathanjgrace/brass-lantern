@@ -8,7 +8,7 @@ import AST from 'ifvms/src/common/ast.js'
 import { createGlk } from '../vendor/glkapi.js'
 import { AppGlkOte, type OteEvents, type InputRequest, type Para } from './glkote.ts'
 import { createDialog } from './dialog.ts'
-import { Screen } from './screen.ts'
+import { Screen, FONT3_UNICODE } from './screen.ts'
 import { ZMem } from '../zmachine/zmem.ts'
 
 // ifvms 1.1.6: a line ended by plain Enter reaches handle_line_input with terminator 0,
@@ -178,7 +178,10 @@ export class Story {
     wrap('_print', (orig, text: string) => {
       if (!vm.io.streams[3].length) {
         if (vm.io.currentwin && vm.upperwin) s.put(text)
-        else if (!vm.io.currentwin && vm.io.streams[1] && !this.settling)
+        else if (!vm.io.currentwin && s.font3)
+          // Graphics characters in running text (the arrows in "use the ↑ and ↓ keys").
+          text = Array.from(text, ch => FONT3_UNICODE[ch.charCodeAt(0)] || ch).join('')
+        if (!(vm.io.currentwin && vm.upperwin) && !vm.io.currentwin && vm.io.streams[1] && !this.settling)
           this.hooks.lower?.(text.replace(/\r/g, '\n'), { bold: !!vm.io.bold, italic: !!vm.io.italic, rev: !!vm.io.reverse, fg: s.fg, bg: s.bg })
       }
       orig(text)

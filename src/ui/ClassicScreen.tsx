@@ -7,9 +7,7 @@ import type { Cell } from '../engine/screen.ts'
 import type { System } from './systems.ts'
 import { settings } from './store.ts'
 
-// Font 3 without bitmaps: the nearest Unicode shapes.
-const F3: Record<number, string> = { 33: '←', 34: '→', 35: '╱', 36: '╲', 38: '▁', 39: '▔', 40: '▏', 41: '▕', 42: '┴', 43: '┬', 44: '├', 45: '┤',
-  46: '└', 47: '┌', 48: '┐', 49: '┘', 54: '█', 55: '▀', 56: '▄', 57: '▌', 58: '▐', 92: '↑', 93: '↓', 94: '↕' }
+import { FONT3_UNICODE as F3 } from '../engine/screen.ts'
 
 const glyphCache = new Map<string, string>()
 function glyphUrl(rows: number[]): string {

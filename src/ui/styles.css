@@ -285,7 +285,8 @@ kbd { font: 500 11px var(--sans); color: var(--muted); border: 1px solid var(--l
 .shell-pregame { grid-template-columns: 1fr; grid-template-areas: "bar" "stage"; }
 .pregame { grid-area: stage; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; gap: 10px; }
 .pregame-card { width: min(1000px, 100%); height: min(640px, 100%); background: var(--panel); border: 1px solid var(--line-2); border-radius: 14px; box-shadow: var(--shadow); padding: 18px; }
-.pregame-hint { margin: 0; font-size: 12.5px; color: var(--muted); }
+.pregame-keys { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+.pregame-keys span { margin-right: 6px; }
 
 /* ---------- the original display ---------- */
 .shell-classic { background: #000; }
