@@ -60,9 +60,14 @@ export function GameShell({ ctl, onTitle }: { ctl: GameController; onTitle: () =
       if (getSelection()?.toString()) return
       focusPrompt()
     }
+    // A side sheet (menu, hints) goes away as soon as you touch anything outside it.
+    const onDown = (e: MouseEvent) => {
+      if ((overlay === 'menu' || overlay === 'hints') && !(e.target as HTMLElement).closest('.sheet, .bar .btn, .classic-menu')) setOverlay(null)
+    }
+    addEventListener('mousedown', onDown)
     addEventListener('keydown', onKey)
     addEventListener('click', onClick)
-    return () => { removeEventListener('keydown', onKey); removeEventListener('click', onClick) }
+    return () => { removeEventListener('keydown', onKey); removeEventListener('click', onClick); removeEventListener('mousedown', onDown) }
   }, [overlay])
 
   const overlays = <>
