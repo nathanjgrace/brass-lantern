@@ -137,6 +137,30 @@ export class Story {
       vm.opcodes[245] = (AST as any).opcode_builder((AST as any).Opcode, function (this: any) { return 'e.sound_effect(' + this.args() + ')' })
     })
     vm.sound_effect = (number?: number) => { if (!this.settling) this.hooks.sound?.(number || 1) }
+    // A game may keep a second dictionary in memory it can write to and add words as you play
+    // (Beyond Zork, when you name something). ifvms reads each dictionary once and remembers
+    // it, and takes the entry count as unsigned although a negative count marks an unsorted
+    // table. So: writable dictionaries are read afresh for every line, and the count is signed.
+    wrap('parse_dict', (_orig, addr: number) => {
+      const m = vm.m, dict: any = {}
+      const nsep = m.getUint8(addr)
+      dict.separators = Array.from(m.getUint8Array(addr + 1, nsep))
+      let p = addr + 1 + nsep
+      const entryLen = m.getUint8(p)
+      const count = Math.abs(m.getInt16(p + 1))
+      p += 3
+      for (let i = 0; i < count; i++, p += entryLen) {
+        const key = Array.prototype.toString.call(m.getUint8Array(p, vm.version3 ? 4 : 6))
+        if (!(key in dict)) dict[key] = p
+      }
+      vm.dictionaries[addr] = dict
+      return dict
+    })
+    wrap('tokenise', (orig, buf: number, parse: number, dictionary: number, flag: number) => {
+      const d = dictionary || vm.dict
+      if (d < vm.staticmem) delete vm.dictionaries[d]
+      return orig(buf, parse, dictionary, flag)
+    })
     wrap('set_font', (orig, font: number) => {
       const prev = s.font3 ? 3 : (vm.io.mono & 0x04 ? 4 : 1)
       if (font === 0) return prev
