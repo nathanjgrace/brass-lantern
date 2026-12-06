@@ -33,7 +33,7 @@ export function Prompt({ ctl }: { ctl: GameController }) {
   const assist = settings.value.suggestions && s
   const showing = assist && shownOn === s!.turn
   return (
-    <div class="prompt">
+    <div class="prompt"><div class="prompt-inner">
       <form class="prompt-form" onSubmit={e => { e.preventDefault(); send(value) }}>
         <span class="prompt-caret">›</span>
         <input ref={input} class="prompt-input" value={value} disabled={!waiting} autocomplete="off" autocapitalize="off"
@@ -54,6 +54,6 @@ export function Prompt({ ctl }: { ctl: GameController }) {
           ))}
         </div>
       )}
-    </div>
+    </div></div>
   )
 }

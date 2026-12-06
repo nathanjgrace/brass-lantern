@@ -38,6 +38,11 @@ at ~/if-solver/WEB-REIMAGINING-BRIEF.md.
   with a large picture and the game's examine text. Pictures come from Pollinations.ai
   in one "aged 1980s gamebook plate" style, with per-state variants for rooms.
 
+- 2026-12-06 (third round): three columns. Left: picture, things here, inventory. Centre: room
+  name and description as a header exactly as tall as its text, then story and prompt on one
+  centred text column. Right: map, encounter, character. Beyond Zork's map is drawn from the
+  game's own map data. No fade mask on the scrolling story (it made scrolling stutter).
+
 ## Open questions for Nathan
 1. Art source: an image model he runs or pays for, commissioned art, or vector art drawn
    in code (what exists now).

@@ -6,7 +6,16 @@ const STYLE: Record<string, string> = { emphasized: 'em', subheader: 'strong', a
 export function Transcript({ ctl }: { ctl: GameController }) {
   const entries = ctl.entries.value
   const scroller = useRef<HTMLDivElement>(null)
-  useEffect(() => { scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: 'smooth' }) }, [entries])
+  const lastId = entries.length ? entries[entries.length - 1].id : 0
+  useEffect(() => {
+    const el = scroller.current
+    if (!el) return
+    // Show the newest turn from its first line; if it is taller than the view, the reader scrolls on.
+    const turn = el.querySelector('.turn-latest') as HTMLElement | null
+    const bottom = el.scrollHeight - el.clientHeight
+    const top = turn ? Math.min(bottom, turn.offsetTop - 12) : bottom
+    el.scrollTo({ top: Math.max(el.scrollTop, top), behavior: 'smooth' })
+  }, [lastId])
   const last = entries[entries.length - 1]
   const question = last?.prompt && last.prompt !== '>' ? last.prompt.replace(/\s*>$/, '') : null
   return (

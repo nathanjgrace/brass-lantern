@@ -27,19 +27,19 @@ try {
   await page.click('.tbtn-primary')                       // New game
   await page.waitForSelector('.prompt-input:not([disabled])')
   assert.equal(await room(), 'West of House'); ok('new game starts at West of House')
-  assert.ok((await page.innerText('.loc-desc')).includes('open field west of a white house')); ok('location panel shows the game\'s own description')
+  assert.ok((await page.innerText('.room-desc')).includes('open field west of a white house')); ok('location panel shows the game\'s own description')
 
   // Typing with nothing focused goes to the prompt; so does clicking empty space.
   await page.evaluate(() => document.activeElement.blur())
   await say('open mailbox')
   assert.equal(await moves(), 1); ok('typing anywhere reaches the prompt')
-  assert.ok((await page.innerText('.loc-desc')).toLowerCase().includes('mailbox')); ok('description stays current without spending a move')
+  assert.ok((await page.innerText('.room-desc')).toLowerCase().includes('mailbox')); ok('description stays current without spending a move')
   await page.evaluate(() => document.activeElement.blur())
   await page.mouse.click(700, 520)
   assert.equal(await page.evaluate(() => document.activeElement.className), 'prompt-input'); ok('clicking empty space focuses the prompt')
 
   // Clicking a thing types its name but sends nothing.
-  await page.click('.here-item')
+  await page.click('.herepanel .inv-btn')
   assert.equal(await page.inputValue('.prompt-input'), 'small mailbox')
   assert.equal(await moves(), 1); ok('clicking a thing types its name and does not send')
   await page.fill('.prompt-input', '')
@@ -49,13 +49,13 @@ try {
   assert.ok((await page.innerText('.turn-latest')).includes('north side of a white house')); ok('the story shows the room description on arrival')
   await say('west'); await say('north')
   assert.ok(!(await page.innerText('.turn-latest')).includes('north side of a white house'))
-  assert.ok((await page.innerText('.loc-desc')).includes('north side of a white house')); ok('a return visit is brief in the story; the location panel still has the full text')
+  assert.ok((await page.innerText('.room-desc')).includes('north side of a white house')); ok('a return visit is brief in the story; the location panel still has the full text')
   await page.keyboard.press('Control+z'); await page.waitForTimeout(150); await settle()
   await page.keyboard.press('Control+z'); await page.waitForTimeout(150); await settle()
 
   // A closer look at something carried: the game's own examine text, at no cost.
   const m0 = await moves()
-  await page.click('.inv-btn'); await page.waitForSelector('.itemcard')
+  await page.click('.inventory .inv-btn'); await page.waitForSelector('.itemcard')
   assert.ok((await page.innerText('.itemcard-text')).length > 10)
   assert.equal(await moves(), m0); ok('clicking a carried item shows it large with its examine text, spending no move')
   await page.mouse.click(700, 620); await page.waitForTimeout(100)

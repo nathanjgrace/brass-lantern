@@ -6,7 +6,7 @@ import { settings } from './store.ts'
 import { systemById, INLINE } from './systems.ts'
 import { ClassicScreen } from './ClassicScreen.tsx'
 import { TopBar } from './TopBar.tsx'
-import { LocationPanel } from './LocationPanel.tsx'
+import { LocationArt, RoomHeader, HerePanel } from './LocationPanel.tsx'
 import { Transcript } from './Transcript.tsx'
 import { Prompt } from './Prompt.tsx'
 import { MapPanel } from './MapPanel.tsx'
@@ -19,7 +19,7 @@ import { Icon } from './Icon.tsx'
 export type Overlay = null | 'menu' | 'hints' | 'map' | 'save' | 'load' | 'restart' | 'title'
 
 const KEYS: Record<string, string> = { Enter: 'return', ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Escape: 'escape', Backspace: 'delete' }
-const INTERACTIVE = 'button, a, input, textarea, select, summary, [role="button"], .dialog, .sheet'
+const INTERACTIVE = 'button, a, input, textarea, select, summary, [role="button"], .dialog, .sheet, .map'
 
 export function GameShell({ ctl, onTitle }: { ctl: GameController; onTitle: () => void }) {
   const [overlay, setOverlay] = useState<Overlay>(null)
@@ -112,18 +112,20 @@ export function GameShell({ ctl, onTitle }: { ctl: GameController; onTitle: () =
   return (
     <div class="shell shell-modern">
       <TopBar ctl={ctl} overlay={overlay} toggle={toggle} />
+      <aside class="left">
+        <LocationArt ctl={ctl} />
+        <HerePanel ctl={ctl} />
+        <InventoryPanel ctl={ctl} />
+      </aside>
       <main class="stage">
-        <LocationPanel ctl={ctl} />
-        <section class="story">
-          <Transcript ctl={ctl} />
-          <Prompt ctl={ctl} />
-        </section>
+        <RoomHeader ctl={ctl} />
+        <Transcript ctl={ctl} />
+        <Prompt ctl={ctl} />
       </main>
       <aside class="side">
         <MapPanel ctl={ctl} expanded={false} onExpand={() => toggle('map')} />
         {s.creatures.length > 0 && <EncounterPanel ctl={ctl} />}
         <CharacterPanel ctl={ctl} />
-        <InventoryPanel ctl={ctl} />
       </aside>
       {overlays}
     </div>
