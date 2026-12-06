@@ -29,6 +29,9 @@ export class Screen {
   font3 = false
   fg: number | undefined
   bg: number | undefined
+  /** Colours in force when the game last cleared the page: the lower window's own colours. */
+  pageFg: number | undefined
+  pageBg: number | undefined
   /** Bumped on every change so views can tell when to redraw. */
   version = 0
 
@@ -87,12 +90,13 @@ export class Screen {
 
   toJSON() {
     return { width: this.width, height: this.height, rows: this.rows.slice(0, this.height), row: this.row, col: this.col,
-      rev: this.rev, bold: this.bold, font3: this.font3, fg: this.fg, bg: this.bg }
+      rev: this.rev, bold: this.bold, font3: this.font3, fg: this.fg, bg: this.bg, pageFg: this.pageFg, pageBg: this.pageBg }
   }
   load(j: any) {
     if (!j) return
     Object.assign(this, { width: j.width, height: j.height, rows: (j.rows || []).map((r: Cell[]) => (r || []).map(c => c || BLANK)),
-      row: j.row, col: j.col, rev: !!j.rev, bold: !!j.bold, font3: !!j.font3, fg: j.fg ?? undefined, bg: j.bg ?? undefined })
+      row: j.row, col: j.col, rev: !!j.rev, bold: !!j.bold, font3: !!j.font3, fg: j.fg ?? undefined, bg: j.bg ?? undefined,
+      pageFg: j.pageFg ?? undefined, pageBg: j.pageBg ?? undefined })
     this.version++
   }
 }
@@ -116,14 +120,18 @@ export function readBox(s: Screen): string[] | null {
     else { bottom = r; break }
   }
   if (top < 0 || bottom < 0 || bottom - top < 2) return null
-  // The box interior ends at the right-hand border glyph of each row.
+  // Each row is: left border glyph, text, right border glyph (then whatever sits beside the box).
   const lines: string[] = []
   for (let r = top + 1; r < bottom; r++) {
-    let right = -1
-    for (let c = 0; c < s.width; c++) if (s.cell(r, c).f3) { right = c; break }
+    let left = -1, right = -1
+    for (let c = 0; c < s.width; c++) {
+      if (!s.cell(r, c).f3) continue
+      if (left < 0 && c < 2) left = c
+      else { right = c; break }
+    }
     if (right < 0) right = s.width
     let t = ''
-    for (let c = 0; c < right; c++) t += s.cell(r, c).f3 ? ' ' : s.cell(r, c).ch
+    for (let c = left + 1; c < right; c++) t += s.cell(r, c).ch
     lines.push(t.replace(/\s+$/, ''))
   }
   const paras: string[] = []

@@ -36,11 +36,39 @@ real interface (`tools/shot.mjs`), with panels driven only by reads of `vm.m`.
    in ES modules. `tools/vendor-glkapi.mjs` writes `src/vendor/glkapi.js`, which runs the
    unmodified source through `new Function`. A strict Content-Security-Policy without
    `unsafe-eval` would block this; GitHub Pages sets none.
-3. Beyond Zork starts in its enhanced display mode, which writes room descriptions into
-   its own upper window. Typing `MODE` switches to normal mode so all prose reaches our
-   transcript; the pack should do this automatically after character setup.
+3. Beyond Zork's enhanced display mode writes room descriptions into its own upper
+   window. We leave it in that mode: the modern display reads the description out of the
+   game's box (`readBox`), and the classic display draws the window as the game drew it.
+
+4. **Tables print at column 0 (ifvms 1.1.6).** `print_table` in the upper window should
+   start every row under the first; ZVM starts rows after the first at column 0. Beyond
+   Zork draws its mini map this way, and it was landing on top of the description box.
+   The Story's screen tap replaces `print_table` for the upper window.
+5. **No font 3, reverse video or colour through Glk.** ZVM refuses font 3 and this Glk
+   carries no reverse or colour. The Story taps the interpreter's own screen calls
+   (`set_font`, `set_style`, `set_colour`, `set_cursor`, `split_window`, `erase_window`,
+   `_print`) and records every upper-window cell in `src/engine/screen.ts`. Font-3 glyph
+   bitmaps come from the pack; without them the classic display uses Unicode stand-ins.
+6. **The story buffer is live memory.** ZVM uses the bytes it is given in place. Two
+   machines given the same buffer share RAM, so `Story` copies the bytes for each instance.
+
+## Snapshots (2026-12-06)
+Glk autosaves after every update, and ZVM can boot from such an autosave. `Story` turns
+that into a snapshot per input request (`story.latest`), with each Story on its own Glk
+instance (`createGlk()` in the vendored module). Everything else is built on it:
+- **Undo** for every game, including v3 games with no undo opcode: boot from the
+  previous turn's snapshot.
+- **Save slots and resume after reload**: snapshots plus the interface's own memory
+  (visited rooms, map positions, hint tally) in IndexedDB.
+- **Peek**: `Story.peek(bytes, snapshot, 'look')` runs a command on a throwaway copy and
+  returns what it printed. The location panel uses it every turn, so the room description
+  is always current and costs no move. A turn including the peek takes well under 100 ms.
+
+## Interpreter number
+The header's interpreter number (and colour flag) is set at boot from the chosen classic
+system: 1 DEC-20, 2 Apple IIe, 3 Macintosh, 4 Amiga, 5 Atari ST, 6 IBM PC, 8 C64. Beyond
+Zork reads it at start-up and changes its own colours, key handling and screen mode.
 
 ## Not yet done
-Save/restore goes through Glk file prompts into localStorage (`src/engine/dialog.ts`) but
-the UI does not answer the prompt yet. Undo for v3 games (which have no undo opcode) can be
-built on Quetzal snapshots ZVM already makes.
+Timed input and sound are not supported by ZVM. Version 6 games need a different engine.
+The four shims above are worth reporting upstream to ifvms.

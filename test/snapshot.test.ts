@@ -12,7 +12,7 @@ const text = (paras: { runs: { text: string }[] }[]) => paras.map(p => p.runs.ma
 test('snapshot: resume, undo and peek leave the real game untouched', async () => {
   const bytes = new Uint8Array(readFileSync(Z1))
   const snaps: (Snapshot | null)[] = []
-  const { turns, story } = await play(Z1, ['open mailbox', 'take leaflet', 'n'], { onSnap: s => snaps.push(s) })
+  const { turns, story } = await play(Z1, ['open mailbox', 'take leaflet', 'n'], { onSnap: s => snaps.push(s), bytes })
   assert.equal(turns[0].z.glob(2), 3)
   assert.equal(snaps.length, 4)
   // Peek: LOOK on a copy prints the room and spends no move on the real machine.

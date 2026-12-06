@@ -10,16 +10,24 @@ rot = lambda s: codecs.encode(s, "rot13")
 
 SURFACE_HOUSE = {"27", "75", "187"}
 UNDER_CURATED = {"33", "127"}
+H = lambda x: {"use": "house", "x": x}
 curated_rooms = {
-    "64": {"region": "fields", "art": "rooms/west-of-house.svg",
-           "caption": "Open grass, a shuttered white house, and the forest pressing close behind."},
-    "137": {"region": "fields", "caption": "The house's blind north wall; a path slips away into the trees."},
-    "209": {"region": "fields", "caption": "Boarded windows and quiet grass along the south wall."},
-    "85": {"region": "fields", "caption": "The back of the house, where one window doesn't sit quite flush."},
-    "27": {"region": "house", "caption": "A kitchen left as if someone stepped out a moment ago."},
-    "75": {"region": "house", "caption": "Odd furniture, a heavy rug, and a case built to be filled."},
-    "187": {"region": "house", "dark": True},
-    "33": {"region": "underground", "dark": True},
+    "64": {"region": "fields", "art": "rooms/west-of-house.svg"},
+    "137": {"region": "fields", "scene": {"backdrop": "field", "items": ["far-hills", "clouds", "pines", H(118), "road", "grass"]}},
+    "209": {"region": "fields", "scene": {"backdrop": "field", "items": ["far-hills", "sun", {"use": "pines", "x": 66}, H(204), "grass"]}},
+    "85": {"region": "fields", "scene": {"backdrop": "field", "items": ["far-hills", "clouds", {"use": "pine", "x": 40}, {"use": "pine", "x": 286, "s": 1.15}, H(160), "grass"], "sky": "day"}},
+    "27": {"region": "house", "scene": {"backdrop": "room", "items": ["window", "chimney", "table"]}},
+    "75": {"region": "house", "scene": {"backdrop": "room", "items": [{"use": "door", "x": 88}, "case", "rug"]}},
+    "187": {"region": "house", "scene": {"backdrop": "room", "items": ["crates", {"use": "table", "x": 210}]}},
+    "33": {"region": "underground", "scene": {"backdrop": "stone", "items": ["stairs", "crates"]}},
+    "244": {"region": "wilds", "scene": {"backdrop": "field", "items": ["far-hills", "rocks", {"use": "rocks", "x": 220, "s": 1.6}, "grass"], "sky": "dusk"}},
+    "22": {"region": "wilds", "scene": {"backdrop": "sky", "items": ["far-hills", "sun", "canyon"]}},
+    "21": {"region": "wilds", "scene": {"backdrop": "sky", "items": ["far-hills", "canyon", "cliff"]}},
+    "74": {"region": "wilds", "scene": {"backdrop": "sky", "items": ["canyon", "rocks"], "sky": "day"}},
+    "125": {"region": "wilds", "scene": {"backdrop": "water", "items": ["far-hills", "rainbow", "rocks"], "sky": "day"}},
+    "202": {"region": "wilds", "scene": {"backdrop": "water", "items": ["far-hills", "rainbow"], "sky": "day"}},
+    "47": {"region": "wilds", "scene": {"backdrop": "water", "items": ["far-hills", "rainbow", "falls"], "sky": "day"}},
+    "5": {"region": "forest", "scene": {"backdrop": "forest", "items": [{"use": "oak", "x": 160, "y": 210, "s": 2.4}]}},
 }
 rooms = {}
 for k, r in draft.items():
@@ -141,7 +149,9 @@ pack = {
     "subtitle": "The Great Underground Empire",
     "story": {"file": "zork1.z3", "source": "bundled", "release": 119, "serial": "880429",
               "licence": "MIT (Microsoft, 2025-11-20)"},
-    "screen": {"cols": 100, "rows": 40},
+    "screen": {"cols": 80, "rows": 25},
+    "description": {"source": "look"},
+    "map": {"showUnexploredExits": False},
     "memory": {
         "player": 44,
         "location": {"global": 0},
@@ -163,7 +173,7 @@ pack = {
         "underground": {"name": "Great Underground Empire", "tint": "#8c7fb0"},
     },
     "layers": {
-        "surface": {"name": "Above Ground", "decor": [{"type": "house", "x": 2.1, "y": -0.3, "w": 2.6, "h": 2.0}]},
+        "surface": {"name": "Above Ground", "decor": [{"type": "house", "x": 3, "y": -0.45, "w": 4.2, "h": 2.3}]},
         "underground": {"name": "Underground"},
     },
     "artBase": "art/",

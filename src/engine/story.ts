@@ -29,7 +29,7 @@ export type Snapshot = { vm: any; screen: any }
 
 export type StoryHooks = Partial<OteEvents> & {
   /** Called whenever the game stops for input, after all output of the turn. */
-  turn?(req: InputRequest, z: ZMem, snap: Snapshot | null): void
+  turn?(req: InputRequest, z: ZMem, snap: Snapshot | null, story: Story): void
   /** The game cleared its lower window (a page break in the story). */
   cleared?(): void
 }
@@ -91,7 +91,8 @@ export class Story {
       error: m => hooks.error ? hooks.error(m) : console.error(m),
     }, opts.cols ?? 80, opts.rows ?? 25)
     const options = { vm, Glk, GlkOte: this.ote, Dialog: this.dialog, GiDispa: new (ZVMDispatch as any)(), do_vm_autosave: true }
-    vm.prepare(bytes, options)
+    // The interpreter uses the buffer it is given as live memory, so every Story needs its own copy.
+    vm.prepare(bytes.slice(), options)
     Glk.init(options)
     // Glk only starts autosaving after init returns, so the first stop needs one by hand.
     if (this.pending && !vm.glk_blocking_call) { try { vm.do_autosave() } catch { this.flush() } }
@@ -103,7 +104,7 @@ export class Story {
     if (!req) return
     this.pending = null
     this.settling = false
-    this.hooks.turn?.(req, this.z, this.latest)
+    this.hooks.turn?.(req, this.z, this.latest, this)
   }
 
   /** Record what the interpreter draws in the upper window, and set the header our way. */
@@ -148,7 +149,19 @@ export class Story {
       orig(w)
       if (w !== 0) s.clear()
       if (w === -1) s.split(0, false)
+      if (w < 1) { s.pageFg = s.fg; s.pageBg = s.bg }
       if (w < 1 && !this.settling) this.hooks.cleared?.()
+    })
+    // ifvms prints every row of a table from column 0; the standard says each row starts
+    // under the first. Beyond Zork draws its map this way.
+    wrap('print_table', (orig, zscii: number, width: number, height = 1, skip = 0) => {
+      if (!(vm.io.currentwin && vm.upperwin)) return orig(zscii, width, height, skip)
+      const row0 = vm.io.row, col0 = vm.io.col
+      for (let i = 0; i < height; i++) {
+        vm.set_cursor(row0 + i, col0)
+        vm._print(vm.zscii_to_text(vm.m.getUint8Array(zscii, width)))
+        zscii += width + skip
+      }
     })
     wrap('_print', (orig, text: string) => {
       if (!vm.io.streams[3].length && vm.io.currentwin && vm.upperwin) s.put(text)

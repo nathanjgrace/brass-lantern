@@ -20,18 +20,26 @@ live in `private/packs/` and are only served by the dev server; they never enter
 - **story**: release and serial the pack was written for (checked against the header, so a
   pack never silently runs against the wrong release), file name, `bundled` or
   `player-supplied`, licence.
+- **description**: where the current room's text comes from. `look` (default): a LOOK
+  on a throwaway copy of the machine each turn. `box`: the game draws its own description
+  window (Beyond Zork) and the interface reads it from the screen model.
+- **map**: `showUnexploredExits`, on only when the game itself shows exits (Beyond Zork).
+- **font3**: a JSON file of 8x8 glyph bitmaps for font 3, for games that use it.
 - **memory**: the game's memory map.
-  - `player` object, `location` / `score` / `moves` as *sources*, `maxScore`.
+  - `player` object, `location` / `score` / `moves` as *sources*, `maxScore`, extra
+    top-bar `meters`, and `started`: a condition that is true once title pages and
+    character set-up are over (until then the interface shows the game's own screen).
   - `roomsParent`: the object that holds every room.
   - `exits`: format (`zil-v3`, `bz-table`; more decoders as games need them), and the
     property number to direction table.
   - `attrs`: which attribute numbers mean visited, open, container, creature, takeable,
-    scenery, invisible, light source, lit, weapon.
+    scenery, invisible, light source, lit, weapon, worn, wielded.
   - `stats`: player statistics (Beyond Zork), each a source with an optional maximum.
 - **rooms**, keyed by object number: stable `id` slug, game `name` (validated against the
-  story), optional display `title`, `region`, `map {x, y, layer}`, `art`, a one-line
-  `caption` written fresh (never the game's own text), `dark`, and `auto: true` while the
-  layout is a machine draft.
+  story), optional display `title`, `region`, `map {x, y, layer}`, finished `art` or a
+  `scene` recipe for the scene kit (backdrop, pieces, sky), and `auto: true` while the
+  layout is a machine draft. Rooms the pack does not place are laid out live as the
+  player walks; rooms with neither art nor a recipe get a scene chosen from their name.
 - **objects**, keyed by object number: `id`, `name`, `kind` (item, treasure, creature,
   scenery, door, container, vehicle), `art`, `caption`, `hidden`, creature `stats`, and
   `variants` that swap art or caption by condition (the lantern shows lit when attribute
@@ -53,7 +61,10 @@ there; `seen` is tracked by the interface (the object was listed in a panel).
 Ids refer to rooms and objects by slug; `player` is built in.
 
 ## Spoiler rules the interface follows
-- The map draws only visited rooms; a visited room's exits draw stubs to "?" markers.
+- The map draws only rooms the player has stood in. Exits not yet tried are drawn only
+  when the pack or the player turns that on.
+- Suggested commands are off until the player turns them on, and each use is counted
+  with the hints.
 - Conditional exits that are still shut are never shown (the Stone Barrow stays secret).
 - Hint questions appear only when `when` holds.
 
@@ -66,8 +77,4 @@ Ids refer to rooms and objects by slug; `player` is built in.
    (see `private/visit.mjs` style scripts) or from released source.
 
 ## Open points
-- A `startup` list (keys and lines played before the player takes over, e.g. Beyond
-  Zork's `MODE`) is in the type but not yet run.
-- Beyond Zork's world is partly generated at start, so its map needs a live auto-layout
-  rather than fixed coordinates.
 - Events (sound, a toast on the troll's death, achievements) would reuse conditions.

@@ -34,11 +34,17 @@ export function decodeExits(z: ZMem, room: number, spec: ExitSpec): Exit[] {
       if (len !== 2) continue
       const t = z.w(a)
       if (!t) continue
+      // Type in the high byte: 1 none, 2 plain, 3 plain with a message, 4 run by code,
+      // 5 door, 6 refusal message, 7 one-way, 8 shadow, 9 refusal by code.
       const type = z.b(t)
-      if (type === 2 || type === 3 || type === 5) {
+      if (type === 2 || type === 3 || type === 7) {
         const to = z.w(t + 2)
-        if (to) out.push({ dir, to, kind: type === 2 ? 'open' : 'door', passable: true })
-      } else out.push({ dir, to: 0, kind: 'special', passable: false })
+        if (to) out.push({ dir, to, kind: 'open', passable: true })
+      } else if (type === 5) {
+        const to = z.w(t + 2), door = z.w(t + 4)
+        const open = spec.openAttr !== undefined && door ? z.attr(door, spec.openAttr) : true
+        if (to) out.push({ dir, to, kind: 'door', door, passable: open })
+      } else if (type === 4) out.push({ dir, to: 0, kind: 'special', passable: false })
       continue
     }
     // ZIL v3 exits: sizes 1 UEXIT, 2 NEXIT, 3 FEXIT, 4 CEXIT, 5 DEXIT.

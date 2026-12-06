@@ -32,6 +32,8 @@ export type RoomInfo = {
   region?: string
   map?: { x: number; y: number; layer: string } | null
   art?: string
+  /** Scene recipe for the scene kit when there is no finished art (see src/ui/scene). */
+  scene?: SceneRecipe
   /** One line of flavour for the scene card, written fresh (never the game's own text). */
   caption?: string
   /** Layout came from tools/bootstrap-pack.ts and has not been curated. */
@@ -84,8 +86,20 @@ export type Pack = {
     startup?: string[]
   }
   screen?: { cols?: number; rows?: number }
+  /**
+   * Where the current room's description comes from. 'look' (default): a LOOK run on a
+   * throwaway copy of the machine each turn, so it is always current and costs no move.
+   * 'box': the game draws its own description window (Beyond Zork's enhanced mode).
+   */
+  description?: { source: 'look' | 'box'; command?: string }
+  /** Whether the map may draw exits the player has not tried yet. Off unless the game itself shows them. */
+  map?: { showUnexploredExits?: boolean }
+  /** Glyph bitmaps for font 3 (8 bytes per glyph, keyed by character code), if the game uses it. */
+  font3?: string
   memory: {
     player: number
+    /** True once the story proper has begun (after title screens and character setup). Default: always. */
+    started?: Condition
     location: Source
     score?: Source
     maxScore?: number
@@ -95,19 +109,31 @@ export type Pack = {
     attrs: {
       visited?: number; open?: number; container?: number; creature?: number; takeable?: number
       scenery?: number; invisible?: number; lightSource?: number; lit?: number; weapon?: number
+      worn?: number; wielded?: number
     }
     /** Objects that hold things not physically present (global scenery). */
     ignoreParents?: number[]
+    /** Extra numbers for the top bar (Beyond Zork's zorkmids). */
+    meters?: { label: string; source: Source }[]
     /** Player stats (Beyond Zork), each with an optional maximum. */
     stats?: { id: string; label: string; source: Source; max?: Source }[]
   }
-  regions?: Record<string, { name: string; tint?: string }>
+  regions?: Record<string, { name: string; tint?: string; scene?: SceneRecipe }>
   layers?: Record<string, { name: string; decor?: Decor[] }>
   rooms: Record<string, RoomInfo>
   objects: Record<string, ObjectInfo>
   hints?: { sections: HintSection[] }
   /** Where artwork lives, relative to the pack. */
   artBase?: string
+}
+
+/** A scene drawn from the kit: a backdrop, layered scenery and props, tinted by time of day. */
+export type SceneRecipe = {
+  backdrop: string
+  /** Kit pieces, back to front. A bare name, or a placed piece. */
+  items?: (string | { use: string; x?: number; y?: number; s?: number; flip?: boolean })[]
+  sky?: 'dawn' | 'day' | 'dusk' | 'night' | 'storm' | 'none'
+  seed?: number
 }
 
 export type Decor = { type: 'house' | 'river' | 'label'; x: number; y: number; w?: number; h?: number; text?: string; points?: number[][] }

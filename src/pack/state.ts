@@ -11,6 +11,8 @@ export type Thing = {
   kind: string
   open?: boolean
   lit?: boolean
+  worn?: boolean
+  wielded?: boolean
   contents: Thing[]
 }
 
@@ -28,20 +30,40 @@ export type GameState = {
   inventory: Thing[]
   creatures: CreatureView[]
   stats: { id: string; label: string; value: number; max?: number }[]
+  meters: { label: string; value: number; max?: number }[]
+  /** False until the player is standing in a real room (title screens, character setup). */
+  inPlay: boolean
   visited: Set<number>
   seen: Set<number>
 }
 
 /** App-side memory carried between turns (and saved with the game). */
+export type MapPos = { x: number; y: number; layer: string }
+export type LearnedEdge = { from: number; dir: string; to: number }
+
 export class Tracker {
   visited = new Set<number>()
   seen = new Set<number>()
   flags = new Set<string>()
   turn = 0
-  toJSON() { return { visited: [...this.visited], seen: [...this.seen], flags: [...this.flags], turn: this.turn } }
+  /** Map positions worked out while playing, for rooms the pack does not place. */
+  pos: Record<number, MapPos> = {}
+  /** Connections the player has walked that memory does not describe (exits run by code). */
+  edges: LearnedEdge[] = []
+  /** Hints taken: clues revealed and suggestion lists opened. */
+  cluesUsed = 0
+  suggestionsUsed = 0
+  toJSON() {
+    return { visited: [...this.visited], seen: [...this.seen], flags: [...this.flags], turn: this.turn,
+      pos: this.pos, edges: this.edges, cluesUsed: this.cluesUsed, suggestionsUsed: this.suggestionsUsed }
+  }
   static from(j: any) {
     const t = new Tracker()
-    if (j) { t.visited = new Set(j.visited); t.seen = new Set(j.seen); t.flags = new Set(j.flags); t.turn = j.turn || 0 }
+    if (j) {
+      t.visited = new Set(j.visited); t.seen = new Set(j.seen); t.flags = new Set(j.flags); t.turn = j.turn || 0
+      t.pos = { ...(j.pos || {}) }; t.edges = [...(j.edges || [])]
+      t.cluesUsed = j.cluesUsed || 0; t.suggestionsUsed = j.suggestionsUsed || 0
+    }
     return t
   }
 }
@@ -114,7 +136,8 @@ export function snapshot(z: ZMem, idx: PackIndex, t: Tracker): GameState {
   const p = idx.pack, m = p.memory, a = m.attrs
   const room = read(z, m.location, idx)
   t.turn++
-  if (room) t.visited.add(room)
+  const inPlay = !!room && z.parent(room) === m.roomsParent
+  if (inPlay) t.visited.add(room)
 
   const kindOf = (o: number): string => {
     const info = idx.object(o)
@@ -138,6 +161,8 @@ export function snapshot(z: ZMem, idx: PackIndex, t: Tracker): GameState {
       obj: o, name: z.name(o), info: idx.object(o), kind: kindOf(o),
       open: isContainer ? open : undefined,
       lit: a.lit !== undefined && a.lightSource !== undefined && z.attr(o, a.lightSource) ? z.attr(o, a.lit) : undefined,
+      worn: a.worn !== undefined && z.attr(o, a.worn) || undefined,
+      wielded: a.wielded !== undefined && z.attr(o, a.wielded) || undefined,
       contents: showInside ? z.children(o).filter(visible).map(c => thing(c, depth + 1)) : [],
     }
   }
@@ -163,6 +188,12 @@ export function snapshot(z: ZMem, idx: PackIndex, t: Tracker): GameState {
     moves: m.moves ? read(z, m.moves, idx) : undefined,
     exits: room ? decodeExits(z, room, m.exits) : [],
     here: shownHere, inventory, creatures,
+    meters: [
+      ...(m.score ? [{ label: 'Score', value: read(z, m.score, idx), max: m.maxScore }] : []),
+      ...(m.moves ? [{ label: 'Moves', value: read(z, m.moves, idx) }] : []),
+      ...(m.meters || []).map(x => ({ label: x.label, value: read(z, x.source, idx) })),
+    ],
+    inPlay,
     stats: (m.stats || []).map(s => ({ id: s.id, label: s.label, value: read(z, s.source, idx), max: s.max ? read(z, s.max, idx) : undefined })),
     visited: new Set(t.visited), seen: new Set(t.seen),
   }

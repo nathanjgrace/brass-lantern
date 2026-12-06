@@ -17,6 +17,20 @@ at ~/if-solver/WEB-REIMAGINING-BRIEF.md.
   Dark "lantern-lit" theme, Literata for story text, Cinzel for titles, Inter for UI.
 - Art for now is drawn-in-code SVG placeholders in one style.
 
+- 2026-12-06 (after Nathan's first play): layout rethought around Beyond Zork's enhanced
+  mode. Main column: the room (picture, name, the game's own description, things here)
+  above the story and prompt. Side column: map, character, inventory, always visible.
+  The room is named and described in one place only.
+- Map redrawn as boxes with exits leaving from the side walked, curved links for crooked
+  routes, arrowheads for one-way, loops for exits that return. No animation beyond the pan.
+- Suggested commands and untried exits are off by default; using suggestions counts as
+  a hint. Clicking a thing types its name and never sends.
+- "Original" display with ten machine looks; "Modern" has dark, light and auto.
+- Menu: save, load, undo, restart, title screen, display, text size, help toggles,
+  transcript download. Title screen with Continue from the autosave.
+- Every room gets a picture from the scene kit (vector pieces composed per room) until
+  finished art exists.
+
 ## Open questions for Nathan
 1. Art source: an image model he runs or pays for, commissioned art, or vector art drawn
    in code (what exists now).

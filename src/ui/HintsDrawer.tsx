@@ -8,6 +8,7 @@ export function HintsDrawer({ ctl, open, onClose }: { ctl: GameController; open:
   const qs = open ? ctl.hintQuestions() : []
   const live = qs.filter(h => !h.done), solved = qs.filter(h => h.done)
   const [openQ, setOpenQ] = useState<string | null>(null)
+  const used = ctl.hintsUsed()
 
   const renderQ = (h: (typeof qs)[number]) => {
     const n = ctl.revealed.value[h.q.id] || 0
@@ -29,18 +30,19 @@ export function HintsDrawer({ ctl, open, onClose }: { ctl: GameController; open:
     )
   }
   return (
-    <aside class={`flyout flyout-hints ${open ? 'flyout-open' : ''}`} aria-hidden={!open}>
-      <header class="flyout-head">
+    <aside class={`sheet ${open ? 'sheet-open' : ''}`} aria-hidden={!open}>
+      <header class="sheet-head">
         <h2>Hints</h2>
-        <button class="btn btn-icon" onClick={onClose} title="Close (Esc)"><Icon name="close" /></button>
+        <button class="iconbtn" onClick={onClose} title="Close (Esc)"><Icon name="close" /></button>
       </header>
-      <p class="flyout-note">Questions appear once their puzzle is in front of you. Each hint is a little stronger than the last.</p>
-      {live.length === 0 && <p class="flyout-empty">Nothing to ask about yet. Explore a little.</p>}
+      <p class="sheet-note">Questions appear once their puzzle is in front of you. Each hint is a little stronger than the last, and each one you open is counted.</p>
+      {live.length === 0 && <p class="empty">Nothing to ask about yet. Explore a little.</p>}
       <ul class="hint-list">{live.map(renderQ)}</ul>
       {solved.length > 0 && <>
-        <h3 class="panel-label hint-solved-label">Solved</h3>
+        <h3 class="label hint-solved-label">Solved</h3>
         <ul class="hint-list">{solved.map(renderQ)}</ul>
       </>}
+      <p class="tally">Hints used so far: <b>{used}</b></p>
     </aside>
   )
 }

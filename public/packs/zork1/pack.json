@@ -11,8 +11,14 @@
   "licence": "MIT (Microsoft, 2025-11-20)"
  },
  "screen": {
-  "cols": 100,
-  "rows": 40
+  "cols": 80,
+  "rows": 25
+ },
+ "description": {
+  "source": "look"
+ },
+ "map": {
+  "showUnexploredExits": false
  },
  "memory": {
   "player": 44,
@@ -91,10 +97,10 @@
    "decor": [
     {
      "type": "house",
-     "x": 2.1,
-     "y": -0.3,
-     "w": 2.6,
-     "h": 2.0
+     "x": 3,
+     "y": -0.45,
+     "w": 4.2,
+     "h": 2.3
     }
    ]
   },
@@ -141,11 +147,22 @@
    "id": "up-a-tree",
    "name": "Up a Tree",
    "map": {
-    "x": 3,
-    "y": -5,
+    "x": 5,
+    "y": -5.6,
     "layer": "surface"
    },
-   "region": "forest"
+   "region": "forest",
+   "scene": {
+    "backdrop": "forest",
+    "items": [
+     {
+      "use": "oak",
+      "x": 160,
+      "y": 210,
+      "s": 2.4
+     }
+    ]
+   }
   },
   "8": {
    "id": "timber-room",
@@ -228,21 +245,37 @@
    "id": "rocky-ledge",
    "name": "Rocky Ledge",
    "map": {
-    "x": 9,
+    "x": 11.2,
     "y": 1.5,
     "layer": "surface"
    },
-   "region": "wilds"
+   "region": "wilds",
+   "scene": {
+    "backdrop": "sky",
+    "items": [
+     "far-hills",
+     "canyon",
+     "cliff"
+    ]
+   }
   },
   "22": {
    "id": "canyon-view",
    "name": "Canyon View",
    "map": {
-    "x": 8,
+    "x": 10,
     "y": 0,
     "layer": "surface"
    },
-   "region": "wilds"
+   "region": "wilds",
+   "scene": {
+    "backdrop": "sky",
+    "items": [
+     "far-hills",
+     "sun",
+     "canyon"
+    ]
+   }
   },
   "25": {
    "id": "damp-cave",
@@ -259,19 +292,26 @@
    "id": "kitchen",
    "name": "Kitchen",
    "map": {
-    "x": 2.6,
+    "x": 4,
     "y": 0,
     "layer": "surface"
    },
    "region": "house",
-   "caption": "A kitchen left as if someone stepped out a moment ago."
+   "scene": {
+    "backdrop": "room",
+    "items": [
+     "window",
+     "chimney",
+     "table"
+    ]
+   }
   },
   "30": {
    "id": "sandy-beach",
    "name": "Sandy Beach",
    "map": {
-    "x": 14,
-    "y": 1,
+    "x": 15.2,
+    "y": 1.2000000000000002,
     "layer": "surface"
    },
    "region": "wilds"
@@ -291,8 +331,8 @@
    "id": "forest-32",
    "name": "Forest",
    "map": {
-    "x": 4,
-    "y": -4,
+    "x": 5.4,
+    "y": -4.2,
     "layer": "surface"
    },
    "region": "forest"
@@ -306,7 +346,13 @@
     "layer": "underground"
    },
    "region": "underground",
-   "dark": true
+   "scene": {
+    "backdrop": "stone",
+    "items": [
+     "stairs",
+     "crates"
+    ]
+   }
   },
   "34": {
    "id": "maze-34",
@@ -340,8 +386,8 @@
    "id": "shore",
    "name": "Shore",
    "map": {
-    "x": 14,
-    "y": 3,
+    "x": 15.2,
+    "y": 3.2,
     "layer": "surface"
    },
    "region": "wilds"
@@ -378,11 +424,20 @@
    "id": "aragain-falls",
    "name": "Aragain Falls",
    "map": {
-    "x": 13,
-    "y": 5,
+    "x": 15.2,
+    "y": 4.6,
     "layer": "surface"
    },
-   "region": "wilds"
+   "region": "wilds",
+   "scene": {
+    "backdrop": "water",
+    "items": [
+     "far-hills",
+     "rainbow",
+     "falls"
+    ],
+    "sky": "day"
+   }
   },
   "50": {
    "id": "maze-50",
@@ -454,8 +509,7 @@
     "layer": "surface"
    },
    "region": "fields",
-   "art": "rooms/west-of-house.svg",
-   "caption": "Open grass, a shuttered white house, and the forest pressing close behind."
+   "art": "rooms/west-of-house.svg"
   },
   "67": {
    "id": "stream-view",
@@ -494,22 +548,40 @@
    "id": "canyon-bottom",
    "name": "Canyon Bottom",
    "map": {
-    "x": 9,
+    "x": 11.2,
     "y": 3,
     "layer": "surface"
    },
-   "region": "wilds"
+   "region": "wilds",
+   "scene": {
+    "backdrop": "sky",
+    "items": [
+     "canyon",
+     "rocks"
+    ],
+    "sky": "day"
+   }
   },
   "75": {
    "id": "living-room",
    "name": "Living Room",
    "map": {
-    "x": 1.6,
+    "x": 2,
     "y": 0,
     "layer": "surface"
    },
    "region": "house",
-   "caption": "Odd furniture, a heavy rug, and a case built to be filled."
+   "scene": {
+    "backdrop": "room",
+    "items": [
+     {
+      "use": "door",
+      "x": 88
+     },
+     "case",
+     "rug"
+    ]
+   }
   },
   "78": {
    "id": "cyclops-room",
@@ -548,12 +620,33 @@
    "id": "behind-house",
    "name": "Behind House",
    "map": {
-    "x": 4,
+    "x": 6,
     "y": 0,
     "layer": "surface"
    },
    "region": "fields",
-   "caption": "The back of the house, where one window doesn't sit quite flush."
+   "scene": {
+    "backdrop": "field",
+    "items": [
+     "far-hills",
+     "clouds",
+     {
+      "use": "pine",
+      "x": 40
+     },
+     {
+      "use": "pine",
+      "x": 286,
+      "s": 1.15
+     },
+     {
+      "use": "house",
+      "x": 160
+     },
+     "grass"
+    ],
+    "sky": "day"
+   }
   },
   "86": {
    "id": "stream",
@@ -570,8 +663,8 @@
    "id": "forest-87",
    "name": "Forest",
    "map": {
-    "x": -2,
-    "y": 0,
+    "x": -2.2,
+    "y": -0.6,
     "layer": "surface"
    },
    "region": "forest"
@@ -734,11 +827,20 @@
    "id": "end-of-rainbow",
    "name": "End of Rainbow",
    "map": {
-    "x": 9,
-    "y": 5,
+    "x": 11.2,
+    "y": 4.6,
     "layer": "surface"
    },
-   "region": "wilds"
+   "region": "wilds",
+   "scene": {
+    "backdrop": "water",
+    "items": [
+     "far-hills",
+     "rainbow",
+     "rocks"
+    ],
+    "sky": "day"
+   }
   },
   "127": {
    "id": "troll-room",
@@ -754,7 +856,7 @@
    "id": "clearing-128",
    "name": "Clearing",
    "map": {
-    "x": 6,
+    "x": 8,
     "y": 0,
     "layer": "surface"
    },
@@ -797,12 +899,25 @@
    "id": "north-of-house",
    "name": "North of House",
    "map": {
-    "x": 2,
-    "y": -2,
+    "x": 3,
+    "y": -2.4,
     "layer": "surface"
    },
    "region": "fields",
-   "caption": "The house's blind north wall; a path slips away into the trees."
+   "scene": {
+    "backdrop": "field",
+    "items": [
+     "far-hills",
+     "clouds",
+     "pines",
+     {
+      "use": "house",
+      "x": 118
+     },
+     "road",
+     "grass"
+    ]
+   }
   },
   "139": {
    "id": "cold-passage",
@@ -885,8 +1000,8 @@
    "id": "sandy-cave",
    "name": "Sandy Cave",
    "map": {
-    "x": 16,
-    "y": -1,
+    "x": 17.2,
+    "y": -0.7999999999999998,
     "layer": "surface"
    },
    "region": "wilds"
@@ -917,8 +1032,8 @@
    "id": "clearing-160",
    "name": "Clearing",
    "map": {
-    "x": 0,
-    "y": -4,
+    "x": 1,
+    "y": -6.2,
     "layer": "surface"
    },
    "region": "forest"
@@ -960,8 +1075,8 @@
    "id": "forest-167",
    "name": "Forest",
    "map": {
-    "x": 6,
-    "y": -4,
+    "x": 7.6,
+    "y": -4.2,
     "layer": "surface"
    },
    "region": "forest"
@@ -1059,12 +1174,21 @@
    "id": "attic",
    "name": "Attic",
    "map": {
-    "x": 2.6,
-    "y": -0.9,
+    "x": 3,
+    "y": -1.2,
     "layer": "surface"
    },
    "region": "house",
-   "dark": true
+   "scene": {
+    "backdrop": "room",
+    "items": [
+     "crates",
+     {
+      "use": "table",
+      "x": 210
+     }
+    ]
+   }
   },
   "188": {
    "id": "mine-entrance",
@@ -1103,11 +1227,19 @@
    "id": "on-the-rainbow",
    "name": "On the Rainbow",
    "map": {
-    "x": 11,
-    "y": 5,
+    "x": 13.2,
+    "y": 4.6,
     "layer": "surface"
    },
-   "region": "wilds"
+   "region": "wilds",
+   "scene": {
+    "backdrop": "water",
+    "items": [
+     "far-hills",
+     "rainbow"
+    ],
+    "sky": "day"
+   }
   },
   "205": {
    "id": "loud-room",
@@ -1124,12 +1256,27 @@
    "id": "south-of-house",
    "name": "South of House",
    "map": {
-    "x": 2,
-    "y": 2,
+    "x": 3,
+    "y": 2.4,
     "layer": "surface"
    },
    "region": "fields",
-   "caption": "Boarded windows and quiet grass along the south wall."
+   "scene": {
+    "backdrop": "field",
+    "items": [
+     "far-hills",
+     "sun",
+     {
+      "use": "pines",
+      "x": 66
+     },
+     {
+      "use": "house",
+      "x": 204
+     },
+     "grass"
+    ]
+   }
   },
   "216": {
    "id": "grating-room",
@@ -1168,8 +1315,8 @@
    "id": "forest-221",
    "name": "Forest",
    "map": {
-    "x": 2,
-    "y": 4,
+    "x": 3,
+    "y": 4.4,
     "layer": "surface"
    },
    "region": "forest"
@@ -1211,8 +1358,8 @@
    "id": "forest-path",
    "name": "Forest Path",
    "map": {
-    "x": 2,
-    "y": -4,
+    "x": 3,
+    "y": -4.4,
     "layer": "surface"
    },
    "region": "forest"
@@ -1233,10 +1380,24 @@
    "name": "Stone Barrow",
    "map": {
     "x": -2,
-    "y": 2,
+    "y": 1.7,
     "layer": "surface"
    },
-   "region": "wilds"
+   "region": "wilds",
+   "scene": {
+    "backdrop": "field",
+    "items": [
+     "far-hills",
+     "rocks",
+     {
+      "use": "rocks",
+      "x": 220,
+      "s": 1.6
+     },
+     "grass"
+    ],
+    "sky": "dusk"
+   }
   },
   "245": {
    "id": "shaft-room",

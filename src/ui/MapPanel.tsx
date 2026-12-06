@@ -1,186 +1,221 @@
-import { useMemo, useState } from 'preact/hooks'
+// The map, drawn the way players have always drawn these games by hand: a box per room
+// with its name inside, and a line for each exit that leaves the box on the side you walk
+// out of and arrives on the side you walk in from. Crooked passages curve, one-way
+// passages carry an arrowhead, and an exit that returns to the same room loops.
+// Only rooms you have stood in are drawn; everything else is simply not there yet.
+import { useMemo, useRef, useState } from 'preact/hooks'
 import type { GameController } from './controller.ts'
 import { decodeExits, type Exit } from '../pack/exits.ts'
+import { settings } from './store.ts'
 import { Icon } from './Icon.tsx'
 
-const U = 58                       // pixels per map unit
-const DIR_WORD: Record<string, string> = { n: 'north', s: 'south', e: 'east', w: 'west', ne: 'northeast',
-  nw: 'northwest', se: 'southeast', sw: 'southwest', u: 'up', d: 'down', in: 'in', out: 'out', land: 'land' }
+const U = 56, BW = 92, BH = 34         // pixels per map unit; room box size
+const OPP: Record<string, string> = { n: 's', s: 'n', e: 'w', w: 'e', ne: 'sw', sw: 'ne', nw: 'se', se: 'nw', u: 'd', d: 'u', in: 'out', out: 'in' }
+// Where on the box an exit leaves, and which way it heads.
+const PORT: Record<string, { p: [number, number]; v: [number, number]; tag?: string }> = {
+  n: { p: [0, -BH / 2], v: [0, -1] }, s: { p: [0, BH / 2], v: [0, 1] },
+  e: { p: [BW / 2, 0], v: [1, 0] }, w: { p: [-BW / 2, 0], v: [-1, 0] },
+  ne: { p: [BW / 2, -BH / 2], v: [0.7, -0.7] }, nw: { p: [-BW / 2, -BH / 2], v: [-0.7, -0.7] },
+  se: { p: [BW / 2, BH / 2], v: [0.7, 0.7] }, sw: { p: [-BW / 2, BH / 2], v: [-0.7, 0.7] },
+  u: { p: [BW / 4, -BH / 2], v: [0.35, -0.94], tag: 'up' }, d: { p: [-BW / 4, BH / 2], v: [-0.35, 0.94], tag: 'down' },
+  in: { p: [BW / 2, BH / 4], v: [0.94, 0.35], tag: 'in' }, out: { p: [-BW / 2, BH / 4], v: [-0.94, 0.35], tag: 'out' },
+  land: { p: [0, BH / 2], v: [0, 1] },
+}
 
-type Node = { room: number; x: number; y: number; name: string; visited: boolean; current: boolean; up?: boolean; down?: boolean }
-type Edge = { a: number; b: number; door?: boolean; closed?: boolean; fog: boolean }
+type Node = { room: number; x: number; y: number; name: string; current: boolean }
+type Link = { key: string; a: Node; da: string; b?: Node; db?: string; kind: 'pair' | 'oneway' | 'loop' | 'stub'; door?: boolean; shut?: boolean; away?: string }
 
 /** Exits worth drawing or offering: never reveal a conditional exit that is still shut. */
 export const showable = (e: Exit) => e.kind !== 'conditional' || e.passable
+
+function wrapName(name: string): string[] {
+  const words = name.split(' ')
+  const lines: string[] = ['']
+  for (const w of words) {
+    const cur = lines[lines.length - 1]
+    if (!cur) lines[lines.length - 1] = w
+    else if ((cur + ' ' + w).length <= 15) lines[lines.length - 1] = cur + ' ' + w
+    else lines.push(w)
+  }
+  if (lines.length > 2) { lines.length = 2; lines[1] = lines[1].slice(0, 13) + '…' }
+  return lines.map(l => (l.length > 16 ? l.slice(0, 15) + '…' : l))
+}
 
 export function MapPanel({ ctl, expanded, onExpand }: { ctl: GameController; expanded: boolean; onExpand: () => void }) {
   const s = ctl.state.value
   const pack = ctl.pack
   const here = s?.room ?? 0
-  const hereLayer = pack.rooms[here]?.map?.layer
+  const hereLayer = ctl.roomPos(here)?.layer
   const [pickedLayer, setPickedLayer] = useState<string | null>(null)
+  const [pan, setPan] = useState<{ x: number; y: number; k: number }>({ x: 0, y: 0, k: 1 })
+  const drag = useRef<{ x: number; y: number; px: number; py: number } | null>(null)
   const layer = (expanded && pickedLayer) || hereLayer
+  const stubs = settings.value.mapExits ?? pack.map?.showUnexploredExits ?? false
 
-  const { nodes, edges, layersSeen } = useMemo(() => {
+  const { nodes, links, layers } = useMemo(() => {
     const nodes = new Map<number, Node>()
-    const edges: Edge[] = []
-    const layersSeen = new Set<string>()
-    if (!s) return { nodes: [] as Node[], edges, layersSeen }
+    const links: Link[] = []
+    const layers = new Set<string>()
+    if (!s || !ctl.story) return { nodes: [] as Node[], links, layers }
     const z = ctl.story.z
     const vAttr = pack.memory.attrs.visited
-    const visited = (r: number) => s.visited.has(r) || (vAttr !== undefined && z.attr(r, vAttr))
-    for (const [k, info] of Object.entries(pack.rooms)) {
-      const r = +k
-      if (!info.map || !visited(r)) continue
-      layersSeen.add(info.map.layer)
-      if (info.map.layer !== layer) continue
-      const node: Node = nodes.get(r) || { room: r, x: info.map.x, y: info.map.y, name: info.title || info.name, visited: true, current: r === here }
-      node.visited = true
-      node.current = r === here
-      nodes.set(r, node)
-      for (const e of decodeExits(z, r, pack.memory.exits)) {
-        if (!e.to || !showable(e)) continue
-        const dest = pack.rooms[e.to]
-        if (e.dir === 'u') node.up = true
-        if (e.dir === 'd') node.down = true
-        if (!dest?.map || dest.map.layer !== layer) continue
-        if (!nodes.has(e.to)) nodes.set(e.to, { room: e.to, x: dest.map.x, y: dest.map.y, name: dest.title || dest.name, visited: false, current: false })
-        if (!edges.some(x => (x.a === r && x.b === e.to) || (x.a === e.to && x.b === r)))
-          edges.push({ a: r, b: e.to, door: e.kind === 'door', closed: e.kind === 'door' && !e.passable, fog: !visited(e.to) })
-      }
+    const visited = (r: number) => s.visited.has(r) || (vAttr !== undefined && !!pack.rooms[r] && z.attr(r, vAttr))
+    const rooms = new Set<number>([...s.visited, ...Object.keys(pack.rooms).map(Number).filter(visited)])
+    for (const r of rooms) {
+      const p = ctl.roomPos(r)
+      if (!p) continue
+      layers.add(p.layer)
+      if (p.layer !== layer) continue
+      nodes.set(r, { room: r, x: p.x * U, y: p.y * U, name: pack.rooms[r]?.title || pack.rooms[r]?.name || z.name(r), current: r === here })
     }
-    // A room reached by an exit from a visited room but not yet visited stays a fog marker.
-    for (const n of nodes.values()) if (!visited(n.room)) n.visited = false
-    return { nodes: [...nodes.values()], edges, layersSeen }
-  }, [s?.turn, layer])
+    // Every exit of every drawn room, from memory plus what the player has discovered by walking.
+    const exits = new Map<number, Exit[]>()
+    for (const r of nodes.keys()) {
+      let list = decodeExits(z, r, pack.memory.exits).filter(e => e.to && showable(e))
+      // "In" and "out" usually repeat a compass exit to the same place; draw the passage once.
+      list = list.filter(e => !(e.dir === 'in' || e.dir === 'out') || !list.some(o => o !== e && o.to === e.to && o.dir !== 'in' && o.dir !== 'out'))
+      for (const le of ctl.tracker.edges) if (le.from === r && !list.some(e => e.dir === le.dir)) list.push({ dir: le.dir, to: le.to, kind: 'open', passable: true })
+      exits.set(r, list)
+    }
+    const used = new Set<string>()
+    const use = (r: number, d: string) => used.add(`${r}:${d}`)
+    const free = (r: number, d: string) => !used.has(`${r}:${d}`)
+    // Pass 1: exits whose way back is the exact opposite. Pass 2: any other way back. Then one-way.
+    for (const pass of [1, 2, 3]) for (const [r, list] of exits) for (const e of list) {
+      if (!free(r, e.dir) || !PORT[e.dir]) continue
+      const a = nodes.get(r)!
+      const door = e.kind === 'door', shut = door && !e.passable
+      if (e.to === r) { use(r, e.dir); links.push({ key: `${r}${e.dir}`, a, da: e.dir, kind: 'loop' }); continue }
+      const b = nodes.get(e.to)
+      if (!b) {
+        if (pass < 3) continue
+        use(r, e.dir)
+        const far = rooms.has(e.to) ? ctl.roomPos(e.to) : null
+        const away = far && far.layer !== layer ? pack.layers?.[far.layer]?.name : undefined
+        if (rooms.has(e.to) || stubs) links.push({ key: `${r}${e.dir}`, a, da: e.dir, kind: 'stub', door, shut, away })
+        continue
+      }
+      const back = (exits.get(e.to) || []).filter(x => x.to === r && free(e.to, x.dir) && PORT[x.dir])
+      const exact = back.find(x => x.dir === OPP[e.dir])
+      const pick = pass === 1 ? exact : pass === 2 ? back[0] : undefined
+      if (pick) { use(r, e.dir); use(e.to, pick.dir); links.push({ key: `${r}${e.dir}`, a, da: e.dir, b, db: pick.dir, kind: 'pair', door, shut }) }
+      else if (pass === 3) { use(r, e.dir); links.push({ key: `${r}${e.dir}`, a, da: e.dir, b, kind: 'oneway', door, shut }) }
+    }
+    return { nodes: [...nodes.values()], links, layers }
+  }, [s?.turn, s?.room, layer, stubs])
 
   const cur = nodes.find(n => n.current)
-  const byId = new Map(nodes.map(n => [n.room, n]))
-  const layerInfo = layer ? pack.layers?.[layer] : undefined
+  const layerName = layer ? pack.layers?.[layer]?.name : undefined
 
-  // Viewport: the mini map follows the player; the callout fits everything known.
-  let vb: [number, number, number, number]
+  // Viewport: the small map follows you; the large one fits everything and can be dragged and zoomed.
+  let vb: number[]
   if (expanded && nodes.length) {
     const xs = nodes.map(n => n.x), ys = nodes.map(n => n.y)
-    const minX = Math.min(...xs) - 1.6, maxX = Math.max(...xs) + 1.6, minY = Math.min(...ys) - 1.4, maxY = Math.max(...ys) + 1.4
-    const w = Math.max(maxX - minX, 10), h = Math.max(maxY - minY, 6.5)
-    vb = [((minX + maxX) / 2 - w / 2) * U, ((minY + maxY) / 2 - h / 2) * U, w * U, h * U]
-  } else {
-    const w = 5.6, h = 4.24
-    vb = [-w / 2 * U, -h / 2 * U, w * U, h * U]
+    const minX = Math.min(...xs) - BW, maxX = Math.max(...xs) + BW, minY = Math.min(...ys) - BH * 1.6, maxY = Math.max(...ys) + BH * 1.6
+    const w = Math.max(maxX - minX, 620) / pan.k, h = Math.max(maxY - minY, 380) / pan.k
+    vb = [(minX + maxX) / 2 - w / 2 - pan.x, (minY + maxY) / 2 - h / 2 - pan.y, w, h]
+  } else vb = [-190, -128, 380, 256]
+  const shift = !expanded && cur ? `translate(${-cur.x}px, ${-cur.y}px)` : 'none'
+
+  const onDown = (e: PointerEvent) => { if (expanded) { drag.current = { x: e.clientX, y: e.clientY, px: pan.x, py: pan.y }; (e.currentTarget as Element).setPointerCapture(e.pointerId) } }
+  const onMove = (e: PointerEvent) => {
+    const d = drag.current; if (!d) return
+    const el = e.currentTarget as SVGSVGElement
+    const scale = vb[2] / el.clientWidth
+    setPan(p => ({ ...p, x: d.px + (e.clientX - d.x) * scale, y: d.py + (e.clientY - d.y) * scale }))
   }
-  const shift = !expanded && cur ? `translate(${-cur.x * U}px, ${-cur.y * U}px)` : 'none'
-  const visitedNodes = nodes.filter(n => n.visited)
+  const onWheel = (e: WheelEvent) => { if (!expanded) return; e.preventDefault(); setPan(p => ({ ...p, k: Math.max(0.5, Math.min(3, p.k * (e.deltaY < 0 ? 1.12 : 0.89))) })) }
 
   return (
-    <section class={`mappanel ${expanded ? 'mappanel-expanded' : ''}`}>
+    <section class={`panel mappanel ${expanded ? 'mappanel-expanded' : ''}`}>
       <header class="panel-head">
-        <h3 class="panel-label">Map <span class="panel-sub">{layerInfo?.name || ''}</span></h3>
-        {expanded && layersSeen.size > 1 && (
-          <div class="tabs">
-            {[...layersSeen].map(l => <button class={`tab ${l === layer ? 'on' : ''}`} onClick={() => setPickedLayer(l)}>{pack.layers?.[l]?.name || l}</button>)}
-          </div>
+        <h3 class="label">Map{layerName ? <span class="label-sub">{layerName}</span> : null}</h3>
+        {expanded && layers.size > 1 && (
+          <div class="tabs">{[...layers].map(l => <button class={`tab ${l === layer ? 'on' : ''}`} onClick={() => { setPickedLayer(l); setPan({ x: 0, y: 0, k: 1 }) }}>{pack.layers?.[l]?.name || 'Map'}</button>)}</div>
         )}
-        <button class="btn btn-icon" onClick={onExpand} title={expanded ? 'Close map (Esc)' : 'Open full map (Alt+M)'}>
-          <Icon name={expanded ? 'close' : 'expand'} />
-        </button>
+        <button class="iconbtn" onClick={onExpand} title={expanded ? 'Close (Esc)' : 'Open the full map (Alt+M)'}><Icon name={expanded ? 'close' : 'expand'} /></button>
       </header>
       <div class="map-wrap">
-        <svg class="map" viewBox={vb.join(' ')} preserveAspectRatio="xMidYMid meet" role="img" aria-label="Map of explored rooms">
+        <svg class="map" viewBox={vb.join(' ')} preserveAspectRatio="xMidYMid meet" role="img" aria-label="Map of the rooms you have visited"
+          onPointerDown={onDown} onPointerMove={onMove} onPointerUp={() => { drag.current = null }} onWheel={onWheel}>
           <defs>
-            <radialGradient id="hole">
-              <stop offset="0%" stop-color="#000" />
-              <stop offset="55%" stop-color="#000" />
-              <stop offset="100%" stop-color="#fff" />
-            </radialGradient>
-            <filter id="fogtex" x="0" y="0" width="100%" height="100%">
-              <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="3" seed="7" />
-              <feColorMatrix values="0 0 0 0 0.05  0 0 0 0 0.06  0 0 0 0 0.09  0 0 0 1.4 -0.25" />
-            </filter>
-            <mask id={`fogmask-${expanded ? 'x' : 'm'}`}>
-              <rect x="-5000" y="-5000" width="10000" height="10000" fill="#fff" />
-              {visitedNodes.map(n => <circle cx={n.x * U} cy={n.y * U} r={U * 1.45} fill="url(#hole)" />)}
-            </mask>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M1 1.5 L9 5 L1 8.5 Z" class="arrowhead" />
+            </marker>
           </defs>
           <g class="map-world" style={{ transform: shift }}>
-            {(layerInfo?.decor || []).map((d, i) => d.type === 'house'
-              ? <g class="decor-house" key={i}>
-                  <rect x={(d.x - (d.w || 1) / 2) * U} y={(d.y - (d.h || 1) / 2) * U} width={(d.w || 1) * U} height={(d.h || 1) * U} rx="6" />
-                  <path d={`M${(d.x - (d.w || 1) / 2) * U} ${(d.y - (d.h || 1) / 2) * U} L${d.x * U} ${(d.y - (d.h || 1) / 2 - 0.45) * U} L${(d.x + (d.w || 1) / 2) * U} ${(d.y - (d.h || 1) / 2) * U}`} />
+            {(layer && pack.layers?.[layer]?.decor || []).map((d, i) => d.type === 'house'
+              ? <g class="decor" key={i}>
+                  <rect x={(d.x - (d.w || 1) / 2) * U} y={(d.y - (d.h || 1) / 2) * U} width={(d.w || 1) * U} height={(d.h || 1) * U} rx="4" />
+                  <path d={`M${(d.x - (d.w || 1) / 2) * U - 8} ${(d.y - (d.h || 1) / 2) * U} L${d.x * U} ${(d.y - (d.h || 1) / 2) * U - 26} L${(d.x + (d.w || 1) / 2) * U + 8} ${(d.y - (d.h || 1) / 2) * U}`} />
                 </g>
               : null)}
-            {edges.filter(e => !e.fog).map(e => {
-              const a = byId.get(e.a)!, b = byId.get(e.b)!
-              return <line class={`edge ${e.fog ? 'edge-fog' : ''} ${e.door ? 'edge-door' : ''} ${e.closed ? 'edge-closed' : ''}`}
-                x1={a.x * U} y1={a.y * U} x2={b.x * U} y2={b.y * U} />
+            {links.map(l => <LinkPath l={l} key={l.key} />)}
+            {nodes.map(n => {
+              const lines = wrapName(n.name)
+              return (
+                <g class={`room ${n.current ? 'room-here' : ''}`} transform={`translate(${n.x} ${n.y})`} key={n.room}>
+                  <rect x={-BW / 2} y={-BH / 2} width={BW} height={BH} rx="5" />
+                  {lines.map((t, i) => <text y={(i - (lines.length - 1) / 2) * 11 + 3.5} key={i}>{t}</text>)}
+                </g>
+              )
             })}
-            {nodes.filter(n => n.visited).map(n => (
-              <g class={`node ${n.visited ? 'node-visited' : 'node-fog'} ${n.current ? 'node-current' : ''}`}
-                style={{ transform: `translate(${n.x * U}px, ${n.y * U}px)` }} key={n.room}>
-                {n.current && <circle class="node-pulse" r="17" />}
-                <rect x="-11" y="-11" width="22" height="22" rx="6" />
-                {!n.visited && <text class="node-q" y="4.5">?</text>}
-                {n.up && <text class="node-ud" x="10" y="-9">▲</text>}
-                {n.down && <text class="node-ud" x="10" y="17">▼</text>}
-                {n.visited && <text class="node-label" y="26">{n.name}</text>}
-              </g>
-            ))}
-            <rect class="fog" x="-5000" y="-5000" width="10000" height="10000" mask={`url(#fogmask-${expanded ? 'x' : 'm'})`} />
-            <rect class="fog-tex" x="-5000" y="-5000" width="10000" height="10000" filter="url(#fogtex)" mask={`url(#fogmask-${expanded ? 'x' : 'm'})`} />
-            <g class="ghosts">
-            {edges.filter(e => e.fog).map(e => {
-              const a = byId.get(e.a)!, b = byId.get(e.b)!
-              return <line class={`edge ${e.fog ? 'edge-fog' : ''} ${e.door ? 'edge-door' : ''} ${e.closed ? 'edge-closed' : ''}`}
-                x1={a.x * U} y1={a.y * U} x2={b.x * U} y2={b.y * U} />
-            })}
-            {nodes.filter(n => !n.visited).map(n => (
-              <g class={`node ${n.visited ? 'node-visited' : 'node-fog'} ${n.current ? 'node-current' : ''}`}
-                style={{ transform: `translate(${n.x * U}px, ${n.y * U}px)` }} key={n.room}>
-                {n.current && <circle class="node-pulse" r="17" />}
-                <rect x="-11" y="-11" width="22" height="22" rx="6" />
-                {!n.visited && <text class="node-q" y="4.5">?</text>}
-                {n.up && <text class="node-ud" x="10" y="-9">▲</text>}
-                {n.down && <text class="node-ud" x="10" y="17">▼</text>}
-                {n.visited && <text class="node-label" y="26">{n.name}</text>}
-              </g>
-            ))}
-            </g>
-            {cur && <g class="player" style={{ transform: `translate(${cur.x * U}px, ${cur.y * U}px)` }}>
-              <circle r="5.5" />
-            </g>}
           </g>
         </svg>
+        {!nodes.length && <p class="map-empty">Nowhere to chart yet.</p>}
       </div>
-      {!expanded && <Compass ctl={ctl} />}
     </section>
   )
 }
 
-function Compass({ ctl }: { ctl: GameController }) {
-  const s = ctl.state.value
-  const exits = new Map((s?.exits || []).filter(showable).map(e => [e.dir, e]))
-  const waiting = !!ctl.waiting.value
-  const b = (dir: string, label: string, cls = '') => {
-    const e = exits.get(dir)
-    const state = !e ? 'none' : e.kind === 'blocked' ? 'blocked' : e.kind === 'special' ? 'special' : e.kind === 'door' && !e.passable ? 'shut' : 'open'
-    return (
-      <button class={`compass-btn ${cls} cx-${state}`} disabled={!e || !waiting} key={dir}
-        title={e ? `${DIR_WORD[dir]}${state === 'shut' ? ' (closed door)' : state === 'blocked' ? ' (blocked)' : ''}` : undefined}
-        onClick={() => ctl.submit(DIR_WORD[dir])}>
-        {label}{state === 'shut' && <span class="cx-mark"><Icon name="door" size={10} /></span>}
-      </button>
-    )
+function LinkPath({ l }: { l: Link }) {
+  const pa = PORT[l.da]
+  const a0: [number, number] = [l.a.x + pa.p[0], l.a.y + pa.p[1]]
+  const tagAt = (p: [number, number], v: [number, number], text: string) =>
+    <text class="link-tag" x={p[0] + v[0] * 9 + (v[0] >= 0 ? 4 : -4)} y={p[1] + v[1] * 9 + 3} text-anchor={v[0] >= 0 ? 'start' : 'end'}>{text}</text>
+
+  if (l.kind === 'stub') {
+    const end: [number, number] = [a0[0] + pa.v[0] * 15, a0[1] + pa.v[1] * 15]
+    return <g class={`link link-stub ${l.shut ? 'link-shut' : ''}`}>
+      <path d={`M${a0[0]} ${a0[1]} L${end[0]} ${end[1]}`} />
+      <circle cx={end[0]} cy={end[1]} r="1.8" />
+      {(pa.tag || l.away) && tagAt(end, pa.v, l.away ? `to ${l.away}` : pa.tag!)}
+    </g>
   }
+  if (l.kind === 'loop') {
+    const [vx, vy] = pa.v, px = -vy, py = vx
+    const c1 = [a0[0] + vx * 30 + px * 16, a0[1] + vy * 30 + py * 16], c2 = [a0[0] + vx * 30 - px * 16, a0[1] + vy * 30 - py * 16]
+    return <path class="link link-loop" d={`M${a0[0] + px * 4} ${a0[1] + py * 4} C${c1[0]} ${c1[1]} ${c2[0]} ${c2[1]} ${a0[0] - px * 4} ${a0[1] - py * 4}`} marker-end="url(#arrow)" />
+  }
+  const b = l.b!
+  // A one-way passage arrives on whichever side of the far room faces back along its path.
+  let db = l.db
+  if (!db) {
+    let score = -Infinity
+    for (const d of ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']) {
+      const p = PORT[d]
+      const dx = l.a.x - (b.x + p.p[0]), dy = l.a.y - (b.y + p.p[1])
+      const len = Math.hypot(dx, dy) || 1
+      const sc = (dx * p.v[0] + dy * p.v[1]) / len + (d === OPP[l.da] ? 0.25 : 0)
+      if (sc > score) { score = sc; db = d }
+    }
+  }
+  const pb = PORT[db!]
+  const b0: [number, number] = [b.x + pb.p[0], b.y + pb.p[1]]
+  const dist = Math.hypot(b0[0] - a0[0], b0[1] - a0[1])
+  const k = Math.max(12, Math.min(70, dist * 0.42))
+  const c1 = [a0[0] + pa.v[0] * k, a0[1] + pa.v[1] * k], c2 = [b0[0] + pb.v[0] * k, b0[1] + pb.v[1] * k]
+  const d = `M${a0[0]} ${a0[1]} C${c1[0]} ${c1[1]} ${c2[0]} ${c2[1]} ${b0[0]} ${b0[1]}`
+  // Midpoint of the curve, for the door mark.
+  const mx = (a0[0] + 3 * c1[0] + 3 * c2[0] + b0[0]) / 8, my = (a0[1] + 3 * c1[1] + 3 * c2[1] + b0[1]) / 8
+  const tx = b0[0] + c2[0] - c1[0] - a0[0], ty = b0[1] + c2[1] - c1[1] - a0[1]
+  const ang = (Math.atan2(ty, tx) * 180) / Math.PI
   return (
-    <div class="compass">
-      <div class="compass-rose">
-        {b('nw', 'NW')}{b('n', 'N')}{b('ne', 'NE')}
-        {b('w', 'W')}<div class="compass-hub" />{b('e', 'E')}
-        {b('sw', 'SW')}{b('s', 'S')}{b('se', 'SE')}
-      </div>
-      <div class="compass-extra">
-        {b('u', 'Up', 'wide')}{b('d', 'Down', 'wide')}{b('in', 'In', 'wide')}{b('out', 'Out', 'wide')}
-      </div>
-    </div>
+    <g class={`link ${l.kind === 'oneway' ? 'link-oneway' : ''} ${l.shut ? 'link-shut' : ''}`}>
+      <path d={d} marker-end={l.kind === 'oneway' ? 'url(#arrow)' : undefined} />
+      {l.door && <rect class="door" x={-2} y={-6} width="4" height="12" rx="1" transform={`translate(${mx} ${my}) rotate(${ang})`} />}
+      {pa.tag && tagAt(a0, pa.v, pa.tag)}
+      {l.db && pb.tag && tagAt(b0, pb.v, pb.tag)}
+    </g>
   )
 }
