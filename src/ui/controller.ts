@@ -196,8 +196,9 @@ export class GameController {
     const s = snapshot(z, this.idx, this.tracker)
     // Some rooms are named by the game's code, not their object: take the name the game shows.
     if (this.pack.memory.roomNameFrom === 'status' && s.inPlay && this.story.screen.height > 0) {
-      const shown = this.story.screen.text(0).trim()
-      if (shown && shown.length < 40 && !/^darkness$/i.test(shown)) { s.roomName = shown; this.tracker.names[s.room] = shown }
+      const shown = this.story.screen.text(0).trim().replace(/\s{2,}/g, ' ')
+      // In the dark the game shows "Darkness": that is where you are for now, but not the room's name.
+      if (shown && shown.length < 60) { s.roomName = shown; if (!/^darkness$/i.test(shown)) this.tracker.names[s.room] = shown }
     }
     let paras = tidy(this.pending)
     const raw = rawLines(this.pendingRuns)
