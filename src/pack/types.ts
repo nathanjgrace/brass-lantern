@@ -92,6 +92,12 @@ export type Pack = {
    * 'box': the game draws its own description window (Beyond Zork's enhanced mode).
    */
   description?: { source: 'look' | 'box'; command?: string }
+  /**
+   * Name what you carry as the game's own inventory listing does (names change as you learn
+   * what things are). The command is run on a throwaway copy each turn; `source` says where
+   * the game prints the listing ('box': its own window, as Beyond Zork does).
+   */
+  inventory?: { command: string; source?: 'text' | 'box' }
   /** Whether the map may draw exits the player has not tried yet. Off unless the game itself shows them. */
   map?: {
     showUnexploredExits?: boolean

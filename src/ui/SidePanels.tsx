@@ -34,6 +34,7 @@ export function InventoryPanel({ ctl }: { ctl: GameController }) {
 
 function InvItem({ ctl, t, depth, onOpen }: { ctl: GameController; t: Thing; depth: number; onOpen: (obj: number) => void }) {
   const l = look(ctl, t.info, t.name)
+  if (t.shown) l.title = t.shown
   const tags = tagsOf(t)
   return (
     <li class={`inv-item depth-${depth}`}>
@@ -52,6 +53,7 @@ function InvItem({ ctl, t, depth, onOpen }: { ctl: GameController; t: Thing; dep
 /** A closer look at something you carry: the picture, large, and what the game says when you examine it. */
 function ItemCard({ ctl, t, onClose }: { ctl: GameController; t: Thing; onClose: () => void }) {
   const l = look(ctl, t.info, t.name)
+  if (t.shown) l.title = t.shown
   const turn = ctl.state.value?.turn
   const [text, setText] = useState<string[] | null>(null)
   useEffect(() => { setText(ctl.examine(t.name)) }, [t.obj, turn])

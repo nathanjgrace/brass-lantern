@@ -27,6 +27,8 @@ export function GameShell({ ctl, onTitle }: { ctl: GameController; onTitle: () =
   const s = ctl.state.value
   const phase = ctl.phase.value
   const waiting = ctl.waiting.value
+  const asked = ctl.ask.value
+  useEffect(() => { if (asked) { setOverlay(asked); ctl.ask.value = null } }, [asked])
   const toggle = (o: Overlay) => setOverlay(cur => (cur === o ? null : o))
   const classic = set.display === 'classic'
 

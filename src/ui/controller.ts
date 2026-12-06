@@ -1,6 +1,7 @@
 // GameController: owns the running Story and everything the interface remembers about a
 // play-through. Every time the game waits for input it publishes a fresh GameState read
 // from memory, the current room's description, and a snapshot frame for undo and saving.
+import { nameInventory } from '../pack/inventory.ts'
 import { signal, batch } from '@preact/signals'
 import { Story, type Snapshot, type StoryOptions } from '../engine/story.ts'
 import { readBox } from '../engine/screen.ts'
@@ -107,6 +108,8 @@ export class GameController {
   readonly revealed = signal<Record<string, number>>({})
   readonly lastScoreDelta = signal<{ n: number; key: number } | null>(null)
   readonly error = signal<string | null>(null)
+  /** The player typed SAVE or RESTORE: the shell opens the matching dialog and clears this. */
+  readonly ask = signal<'save' | 'load' | null>(null)
   readonly filePrompt = signal<{ filemode: string; filetype: string } | null>(null)
   readonly canUndo = signal(false)
   /** Bumped when the game's own screen changes, so the classic display redraws. */
@@ -212,6 +215,14 @@ export class GameController {
       this.entries.value = []
     }
     const playing = s.inPlay && this.phase.value === 'play'
+
+    // What you carry, under the names the game gives it now.
+    const inv = this.pack.inventory
+    if (playing && inv && req.type === 'line' && snap && s.inventory.length) {
+      const pk = Story.peek(this.bytes, snap, inv.command, this.bootOpts)
+      const lines = pk ? (inv.source === 'box' ? readBox(pk.screen) : tidy(pk.paras).map(l => l.text).filter(t => !/>$/.test(t))) : null
+      if (lines) nameInventory(lines, s.inventory)
+    }
 
     // Where we are, in the game's own words.
     let loc = this.location.value
@@ -352,6 +363,10 @@ export class GameController {
   submit(command: string) {
     const req = this.waiting.value
     if (!req) return
+    // The game's own SAVE and RESTORE would write a file the browser cannot keep, so those
+    // two words open this interface's saved games instead; nothing is sent to the game.
+    const word = command.trim().toLowerCase()
+    if (req.type === 'line' && this.phase.value === 'play' && /^(save|restore)$/.test(word)) { this.ask.value = word === 'save' ? 'save' : 'load'; return }
     this.waiting.value = null
     if (req.type === 'char') { this.story.key(command || 'return'); return }
     this.lastCommand = command

@@ -13,6 +13,8 @@ export type Thing = {
   lit?: boolean
   worn?: boolean
   wielded?: boolean
+  /** What the game calls it at this moment, from its own inventory listing. */
+  shown?: string
   contents: Thing[]
 }
 

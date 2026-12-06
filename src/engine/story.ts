@@ -204,17 +204,17 @@ export class Story {
    * Run `command` on a throwaway copy of the machine and return what it printed. The real
    * game is untouched: no move is spent and nothing in its memory changes.
    */
-  static peek(bytes: Uint8Array, snap: Snapshot, command: string, opts: StoryOptions = {}): { paras: Para[]; z: ZMem } | null {
+  static peek(bytes: Uint8Array, snap: Snapshot, command: string, opts: StoryOptions = {}): { paras: Para[]; z: ZMem; screen: Screen } | null {
     const out: Para[] = []
     let turns = 0
-    let result: { paras: Para[]; z: ZMem } | null = null
+    let result: { paras: Para[]; z: ZMem; screen: Screen } | null = null
     const shadow: Story = new Story(bytes, {
       text: (_w, p) => { out.push(...p) },
       error: () => { /* a failed peek is just no answer */ },
       turn: (_req, z) => {
         turns++
         if (turns === 1) return
-        if (turns === 2) result = { paras: out.slice(), z }
+        if (turns === 2) result = { paras: out.slice(), z, screen: shadow.screen }
       },
     }, { ...opts, snapshot: snap, ephemeral: true })
     if (shadow.ote.waiting?.type !== 'line') return null
