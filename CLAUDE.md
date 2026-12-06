@@ -13,6 +13,10 @@ Separate from ~/if-solver, which plays classic Z-machine games. Don't read or ed
   put its `bin` on PATH per command. Playwright's Chromium is in `.tools/pw`
   (set `PLAYWRIGHT_BROWSERS_PATH`). Nothing is installed system-wide.
 - `tools/shot.mjs` starts Vite and Chromium and tears both down; don't leave dev servers running.
+- Before pushing: `npm run check`, `npm test`, and `node tools/e2e.mjs` (18 browser checks). Pushing to
+  `main` redeploys the public site, so only push work that passes all three.
+- Beyond Zork for development: `?game=beyondzork` on the dev server; `private/bz-start.txt` holds a
+  script that gets through character set-up for `tools/shot.mjs`.
 
 ## Rights
 Beyond Zork's story file and pack, Lore and Legends material and InvisiClues text never go
