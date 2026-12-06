@@ -98,6 +98,8 @@ export type Pack = {
   font3?: string
   memory: {
     player: number
+    /** Where the room's displayed name comes from when its object name is a placeholder: the game's own status line. */
+    roomNameFrom?: 'status'
     /** True once the story proper has begun (after title screens and character setup). Default: always. */
     started?: Condition
     location: Source
@@ -123,6 +125,8 @@ export type Pack = {
   rooms: Record<string, RoomInfo>
   objects: Record<string, ObjectInfo>
   hints?: { sections: HintSection[] }
+  /** Map sheet names for rooms the game names only when it generates them, by displayed name. */
+  nameRegion?: Record<string, string>
   /** Pictures for rooms the game names only when it generates them, by displayed name. */
   nameArt?: Record<string, string>
   /** Where artwork lives, relative to the pack. */

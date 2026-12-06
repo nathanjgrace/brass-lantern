@@ -52,18 +52,20 @@ export class Tracker {
   edges: LearnedEdge[] = []
   /** Names of map sheets made in play (generated regions). */
   layerNames: Record<string, string> = {}
+  /** Room names as the game displayed them, for rooms whose object name is a placeholder. */
+  names: Record<number, string> = {}
   /** Hints taken: clues revealed and suggestion lists opened. */
   cluesUsed = 0
   suggestionsUsed = 0
   toJSON() {
     return { visited: [...this.visited], seen: [...this.seen], flags: [...this.flags], turn: this.turn,
-      pos: this.pos, edges: this.edges, layerNames: this.layerNames, cluesUsed: this.cluesUsed, suggestionsUsed: this.suggestionsUsed }
+      pos: this.pos, edges: this.edges, layerNames: this.layerNames, names: this.names, cluesUsed: this.cluesUsed, suggestionsUsed: this.suggestionsUsed }
   }
   static from(j: any) {
     const t = new Tracker()
     if (j) {
       t.visited = new Set(j.visited); t.seen = new Set(j.seen); t.flags = new Set(j.flags); t.turn = j.turn || 0
-      t.pos = { ...(j.pos || {}) }; t.edges = [...(j.edges || [])]; t.layerNames = { ...(j.layerNames || {}) }
+      t.pos = { ...(j.pos || {}) }; t.edges = [...(j.edges || [])]; t.layerNames = { ...(j.layerNames || {}) }; t.names = { ...(j.names || {}) }
       t.cluesUsed = j.cluesUsed || 0; t.suggestionsUsed = j.suggestionsUsed || 0
     }
     return t

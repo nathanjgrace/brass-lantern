@@ -66,7 +66,7 @@ export function MapPanel({ ctl, expanded, onExpand }: { ctl: GameController; exp
       if (!p) continue
       layers.add(p.layer)
       if (p.layer !== layer) continue
-      nodes.set(r, { room: r, x: p.x * U, y: p.y * U, name: pack.rooms[r]?.title || pack.rooms[r]?.name || z.name(r), current: r === here })
+      nodes.set(r, { room: r, x: p.x * U, y: p.y * U, name: ctl.roomName(r), current: r === here })
     }
     // Every exit of every drawn room, from memory plus what the player has discovered by walking.
     const exits = new Map<number, Exit[]>()

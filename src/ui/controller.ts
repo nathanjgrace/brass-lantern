@@ -182,6 +182,11 @@ export class GameController {
   private onTurn(req: InputRequest, z: ZMem, snap: Snapshot | null) {
     const been = new Set(this.tracker.visited)
     const s = snapshot(z, this.idx, this.tracker)
+    // Some rooms are named by the game's code, not their object: take the name the game shows.
+    if (this.pack.memory.roomNameFrom === 'status' && s.inPlay && this.story.screen.height > 0) {
+      const shown = this.story.screen.text(0).trim()
+      if (shown && shown.length < 40 && !/^darkness$/i.test(shown)) { s.roomName = shown; this.tracker.names[s.room] = shown }
+    }
     let paras = tidy(this.pending)
     const raw = rawLines(this.pendingRuns)
     this.pending = []
@@ -319,7 +324,9 @@ export class GameController {
     const placed = region.filter(r => pos[r])
     // Which sheet: one the region already has rooms on, the sheet we walked in from, or a new one.
     const layer = placed.length ? pos[placed[0]].layer : origin ? origin.layer : `live-${room}`
-    if (!this.tracker.layerNames[layer]) this.tracker.layerNames[layer] = this.pack.regions?.[this.pack.rooms[room]?.region || '']?.name || z.name(room)
+    const shown = this.roomName(room)
+    if (!this.tracker.layerNames[layer] || this.tracker.layerNames[layer] === 'foo')
+      this.tracker.layerNames[layer] = this.pack.regions?.[this.pack.rooms[room]?.region || '']?.name || this.pack.nameRegion?.[shown] || shown
     const fixed = new Map<number, { x: number; y: number }>()
     for (const [r, p] of Object.entries(pos)) if (p.layer === layer) fixed.set(+r, { x: p.x / CELL[0], y: p.y / CELL[1] })
     const nodes = [...new Set([...region, ...fixed.keys()])]
@@ -484,6 +491,12 @@ export class GameController {
       ...(t.lit !== undefined ? [`turn ${t.lit ? 'off' : 'on'} ${t.name}`] : [])])
     return [{ group: 'Ways to go', items: [...new Set(go)] }, { group: 'Things here', items: here }, { group: 'What you carry', items: carried }]
       .filter(g => g.items.length)
+  }
+
+  /** A room's name as the player knows it. */
+  roomName(room: number): string {
+    const info = this.pack.rooms[room]
+    return info?.title || this.tracker.names[room] || info?.name || (this.story ? this.story.z.name(room) : '')
   }
 
   /** The map sheet's display name. */
