@@ -22,6 +22,7 @@ function privateFiles(): Plugin {
 }
 
 export default defineConfig({
+  base: process.env.BASE_PATH || '/',
   plugins: [preact(), privateFiles()],
   optimizeDeps: { include: ['ifvms'] },
   build: { target: 'es2022', commonjsOptions: { include: [/node_modules/] } },

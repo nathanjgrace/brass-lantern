@@ -17,7 +17,8 @@ node --test test/                 # headless play-throughs of both games
 npm run check                     # TypeScript
 PLAYWRIGHT_BROWSERS_PATH=.tools/pw node tools/shot.mjs out.png zork1 "open mailbox;n"
 ```
-Story files are read from `private/stories/` by the dev server (`/local/stories/...`).
+Zork I (MIT) ships in `public/stories/`. Other story files are read from `private/stories/`
+by the dev server only (`/local/stories/...`). Pushing to `main` deploys to GitHub Pages.
 
 ## Layout
 - `src/zmachine/zmem.ts`: Z-machine memory decoder (v3 and v4+).

@@ -23,7 +23,9 @@ export function App() {
       if (!packRes.ok || !packRes.headers.get('content-type')?.includes('json')) packRes = await fetch(`${base}local/packs/${game}/pack.json`)
       if (!packRes.ok) throw new Error(`No pack for "${game}"`)
       const pack: Pack = await packRes.json()
-      const storyRes = await fetch(`${base}local/stories/${pack.story.file}`)
+      // Bundled stories (MIT Zork) ship with the site; others come from the dev server for now.
+      const storyUrl = pack.story.source === 'bundled' ? `${base}stories/${pack.story.file}` : `${base}local/stories/${pack.story.file}`
+      const storyRes = await fetch(storyUrl)
       if (!storyRes.ok) throw new Error(`Story file ${pack.story.file} not found`)
       const bytes = new Uint8Array(await storyRes.arrayBuffer())
       const c = new GameController(pack, bytes)

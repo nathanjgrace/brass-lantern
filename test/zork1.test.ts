@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { play } from './play.ts'
 import { PackIndex, Tracker, snapshot, evaluate } from '../src/pack/state.ts'
 
-const STORY = 'private/stories/zork1.z3'
+const STORY = 'public/stories/zork1.z3'
 const pack = JSON.parse(readFileSync('public/packs/zork1/pack.json', 'utf8'))
 
 test('zork1: opening state comes from memory', { skip: !existsSync(STORY) }, async () => {
