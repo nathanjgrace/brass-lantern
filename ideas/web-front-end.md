@@ -1,4 +1,4 @@
-# Web front end for classic text adventures
+# Web front end for classic text adventures: Brass Lantern
 
 ## Pitch
 "A reference to, reimagining, and (re)introduction to text-based gaming for 2027." The
@@ -7,6 +7,8 @@ files plus an enrichment layer) or new works can be put into. Origin: the handof
 at ~/if-solver/WEB-REIMAGINING-BRIEF.md.
 
 ## Decisions so far
+- 2026-12-06: project name Brass Lantern, repository `brass-lantern`. Zork I public on
+  GitHub Pages; Beyond Zork private. Deploy key recommended for push access.
 - 2026-12-05: browser Z-machine is ifvms ZVM (docs/ENGINE.md). Tested Zork I and Beyond
   Zork in Node and Chromium, reading memory each turn.
 - 2026-12-05: data-pack format proposed (docs/DATA-PACK.md), Zork I pack drafted.

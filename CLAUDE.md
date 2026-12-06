@@ -1,6 +1,6 @@
 # modern-if
 
-Space on the claude box for working through Nathan's ideas about modern interactive fiction: design notes, prototypes, experiments.
+Home of Brass Lantern (README.md), and space on the claude box for working through Nathan's ideas about modern interactive fiction: design notes, prototypes, experiments.
 Separate from ~/if-solver, which plays classic Z-machine games. Don't read or edit if-solver from here unless Nathan asks.
 
 ## Layout

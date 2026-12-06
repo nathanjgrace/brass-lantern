@@ -1,4 +1,4 @@
-# modern-if
+# Brass Lantern
 
 A modern web front end for classic text adventures: the real story file running
 unmodified in a browser Z-machine, with panels (scene art, map with fog of war, inventory,
