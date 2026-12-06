@@ -156,6 +156,13 @@ export class Story {
       vm.dictionaries[addr] = dict
       return dict
     })
+    // Games do ask for a property of something that is not an object now and then (nothing, or
+    // a stray number: Beyond Zork does when you blow a bubble). The machines of the day read
+    // whatever was there and carried on; ifvms runs off the end of memory. Answer "no such property".
+    wrap('find_prop', (orig, object: number, property: number, prev?: number) => {
+      if (!object) return 0
+      try { return orig(object, property, prev) } catch { return 0 }
+    })
     wrap('tokenise', (orig, buf: number, parse: number, dictionary: number, flag: number) => {
       const d = dictionary || vm.dict
       if (d < vm.staticmem) delete vm.dictionaries[d]
