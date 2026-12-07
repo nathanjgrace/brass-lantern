@@ -139,7 +139,7 @@
   {
    "out": "rooms/gallery.webp",
    "size": "under",
-   "prompt": "A stone hall with bare walls and empty picture hooks, one fine framed oil painting hanging in the middle.",
+   "prompt": "A fine framed oil painting of a landscape hanging alone on a bare stone wall.",
    "label": "gallery"
   },
   {
@@ -169,7 +169,7 @@
   {
    "out": "rooms/chasm.webp",
    "size": "under",
-   "prompt": "A narrow path along the rim of a bottomless black chasm inside a cavern.",
+   "prompt": "A bottomless black crack splitting the floor of a cavern, a narrow ledge beside it.",
    "label": "chasm"
   },
   {
@@ -301,7 +301,7 @@
   {
    "out": "rooms/dome-room.webp",
    "size": "under",
-   "prompt": "A wooden railing at the edge of a huge dark pit, a stone dome overhead.",
+   "prompt": "Looking down over a wooden railing into a vast dark circular pit.",
    "label": "dome-room"
   },
   {
@@ -481,7 +481,7 @@
   {
    "out": "rooms/living-room-trapdoor-open.webp",
    "size": "room",
-   "prompt": "A square open trap door in a wooden floor, dark stairs leading down, a rolled-up rug beside it, in a living room.",
+   "prompt": "An open trap door in a wooden floor, a square hole with stairs going down into darkness, close view.",
    "seedOf": "rooms/living-room.webp",
    "label": "living-room-trapdoor-open"
   },
@@ -562,13 +562,13 @@
   {
    "out": "objects/matchbook.webp",
    "size": "item",
-   "prompt": "a small book of paper matches",
+   "prompt": "a small cardboard book of matches",
    "label": "matchbook"
   },
   {
    "out": "objects/trident.webp",
    "size": "item",
-   "prompt": "a crystal pitchfork with three prongs",
+   "prompt": "Poseidon's trident made of clear glass",
    "label": "trident"
   },
   {
@@ -622,7 +622,7 @@
   {
    "out": "objects/canary.webp",
    "size": "item",
-   "prompt": "a golden mechanical toy songbird",
+   "prompt": "a small golden statue of a songbird",
    "label": "canary"
   },
   {
@@ -634,7 +634,7 @@
   {
    "out": "objects/burned-out-lantern.webp",
    "size": "item",
-   "prompt": "an unlit dark brass lantern, cold and dead",
+   "prompt": "a dark brass lantern, extinguished, its glass black with soot",
    "label": "burned-out-lantern"
   },
   {
@@ -676,7 +676,7 @@
   {
    "out": "objects/screwdriver.webp",
    "size": "item",
-   "prompt": "a screwdriver",
+   "prompt": "a single screwdriver with a wooden handle",
    "label": "screwdriver"
   },
   {
@@ -766,7 +766,7 @@
   {
    "out": "objects/broken-lantern.webp",
    "size": "item",
-   "prompt": "a smashed brass lantern with broken glass, unlit",
+   "prompt": "a dented brass lantern lying on its side, glass shattered, dark",
    "label": "broken-lantern"
   },
   {
@@ -796,7 +796,7 @@
   {
    "out": "objects/buoy.webp",
    "size": "item",
-   "prompt": "a red floating marker buoy",
+   "prompt": "a round red buoy floating on water",
    "label": "buoy"
   },
   {
@@ -844,7 +844,7 @@
   {
    "out": "objects/bracelet.webp",
    "size": "item",
-   "prompt": "a sapphire-encrusted bracelet",
+   "prompt": "a silver bracelet set with blue sapphires",
    "label": "bracelet"
   },
   {
@@ -886,7 +886,7 @@
   {
    "out": "objects/wrench.webp",
    "size": "item",
-   "prompt": "a steel spanner",
+   "prompt": "a single steel wrench",
    "label": "wrench"
   },
   {

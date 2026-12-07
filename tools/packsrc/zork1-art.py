@@ -178,6 +178,18 @@ AGAIN = {
  "objects/screwdriver.webp": "a screwdriver", "objects/buoy.webp": "a red floating marker buoy", "objects/black-book.webp": "a closed black leather prayer book",
  "objects/platinum-bar.webp": "a shiny silver-white platinum ingot", "objects/wrench.webp": "a steel spanner",
 }
+AGAIN.update({
+ "objects/trident.webp": "Poseidon's trident made of clear glass", "objects/canary.webp": "a small golden statue of a songbird",
+ "objects/burned-out-lantern.webp": "a dark brass lantern, extinguished, its glass black with soot",
+ "objects/broken-lantern.webp": "a dented brass lantern lying on its side, glass shattered, dark",
+ "objects/screwdriver.webp": "a single screwdriver with a wooden handle", "objects/buoy.webp": "a round red buoy floating on water",
+ "objects/wrench.webp": "a single steel wrench", "objects/matchbook.webp": "a small cardboard book of matches",
+ "objects/bracelet.webp": "a silver bracelet set with blue sapphires",
+ "rooms/gallery.webp": "A fine framed oil painting of a landscape hanging alone on a bare stone wall.",
+ "rooms/chasm.webp": "A bottomless black crack splitting the floor of a cavern, a narrow ledge beside it.",
+ "rooms/dome-room.webp": "Looking down over a wooden railing into a vast dark circular pit.",
+ "rooms/living-room-trapdoor-open.webp": "An open trap door in a wooden floor, a square hole with stairs going down into darkness, close view.",
+})
 missing = set(AGAIN) - {im["out"] for im in images}
 assert not missing, missing
 for im in images: im["prompt"] = AGAIN.get(im["out"], im["prompt"])
