@@ -30,7 +30,7 @@ try {
       const c = document.createElement('canvas'); c.width = w; c.height = h
       c.getContext('2d').drawImage(img, 0, 0, img.width, img.height - trim, 0, 0, w, h)
       return c.toDataURL('image/webp', 0.82).split(',')[1]
-    }, { b64, trim: 48, scale: im.size === 'room' ? 1 : 0.75 })
+    }, { b64, trim: 48, scale: im.size === 'room' || im.size === 'under' ? 1 : 0.75 })
     const dest = join(packDir, 'art', im.out)
     mkdirSync(dirname(dest), { recursive: true })
     writeFileSync(dest, Buffer.from(out, 'base64'))

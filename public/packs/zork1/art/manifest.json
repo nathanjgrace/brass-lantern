@@ -1,798 +1,960 @@
 {
  "styles": {
-  "room": "Illustration from a 1980s fantasy role-playing game book, gouache painting in muted earthy colours, soft faded print on slightly yellowed paper, no text, no lettering. {subject}",
-  "item": "Illustration from a 1980s fantasy role-playing game book, gouache painting in muted earthy colours, soft faded print on slightly yellowed paper, no text, no lettering. A single object centred on plain aged parchment, nothing else: {subject}"
+  "room": "{subject} Empty scene, wide view, 1980s fantasy role-playing game illustration, gouache painting, muted earthy colours, aged and slightly faded.",
+  "item": "{subject}. A single object alone on a plain dark brown backdrop, still life, 1980s fantasy role-playing game illustration, gouache painting, muted earthy colours, aged and slightly faded.",
+  "under": "{subject} Deep underground, windowless, lit only by lantern light, darkness beyond. Empty scene, wide view, 1980s fantasy role-playing game illustration, gouache painting, muted earthy colours, aged and slightly faded."
+ },
+ "negative": {
+  "room": "people, person, figure, crowd, text, lettering, caption, frame, border",
+  "under": "window, windows, daylight, sky, sunlight, trees, people, person, figure, text, lettering, frame, border",
+  "item": "person, hands, face, text, writing, book, page, paper, document, frame, room, furniture"
  },
  "images": [
   {
    "out": "rooms/west-of-house.webp",
    "size": "room",
-   "prompt": "An open field west of a white clapboard house with a boarded-up front door, a small mailbox on a post in the grass, forest behind."
+   "prompt": "A big white wooden house seen from its front lawn, the front door boarded up with planks, a small mailbox on a post in the foreground.",
+   "label": "west-of-house"
   },
   {
    "out": "rooms/north-of-house.webp",
    "size": "room",
-   "prompt": "The north side of a white clapboard house with boarded windows and no door, a narrow path leading into the trees."
+   "prompt": "The north side of a big bright white painted wooden colonial house with boarded windows and no door, a narrow path leading into the trees.",
+   "label": "north-of-house"
   },
   {
    "out": "rooms/south-of-house.webp",
    "size": "room",
-   "prompt": "The south side of a white clapboard house, all windows boarded up, grass and forest edge."
+   "prompt": "The south side of a big bright white painted wooden colonial house, all windows boarded up, grass and forest edge.",
+   "label": "south-of-house"
   },
   {
    "out": "rooms/behind-house.webp",
    "size": "room",
-   "prompt": "The back of a white clapboard house with one small window slightly ajar, a path leading east into forest."
+   "prompt": "The back of a big bright white painted wooden colonial house with one small window slightly ajar, a path leading east into forest.",
+   "label": "behind-house"
   },
   {
    "out": "rooms/kitchen.webp",
    "size": "room",
-   "prompt": "A farmhouse kitchen with a wooden table, a dark staircase leading up, a brick chimney and a small window."
+   "prompt": "A farmhouse kitchen with a wooden table, a dark staircase leading up, a brick chimney and a small window.",
+   "label": "kitchen"
   },
   {
    "out": "rooms/living-room.webp",
    "size": "room",
-   "prompt": "A living room with a large oriental rug in the centre, a glass trophy case, an old sword hanging on the wall and a nailed-shut wooden door with gothic lettering."
+   "prompt": "A living room with a large oriental rug in the centre, a glass trophy case, an old sword hanging on the wall and a nailed-shut wooden door with gothic lettering.",
+   "label": "living-room"
   },
   {
    "out": "rooms/attic.webp",
    "size": "room",
-   "prompt": "A dark attic with a table, a coiled rope and rafters, lit by a lantern."
+   "prompt": "A dark attic with a table, a coiled rope and rafters, lit by a lantern.",
+   "label": "attic"
   },
   {
    "out": "rooms/forest.webp",
    "size": "room",
-   "prompt": "A dim forest of large trees in every direction, shafts of light."
+   "prompt": "A dim forest of large trees in every direction, shafts of light.",
+   "label": "forest"
   },
   {
    "out": "rooms/forest-path.webp",
    "size": "room",
-   "prompt": "A path winding through a forest past one particularly large climbable tree."
+   "prompt": "A path winding through a forest past one particularly large climbable tree.",
+   "label": "forest-path"
   },
   {
    "out": "rooms/up-a-tree.webp",
    "size": "room",
-   "prompt": "View from high in the branches of a large tree, a bird's nest on a branch, forest canopy all around."
+   "prompt": "View from high in the branches of a large tree, a bird's nest on a branch, forest canopy all around.",
+   "label": "up-a-tree"
   },
   {
    "out": "rooms/clearing.webp",
    "size": "room",
-   "prompt": "A small forest clearing covered with a pile of leaves."
+   "prompt": "A small sunny forest clearing, the ground covered by a big pile of fallen leaves.",
+   "label": "clearing"
   },
   {
    "out": "rooms/canyon-view.webp",
    "size": "room",
-   "prompt": "The top of a great canyon cliff, a river far below and a rainbow in the distance over a waterfall."
+   "prompt": "The top of a great canyon cliff, a river far below and a rainbow in the distance over a waterfall.",
+   "label": "canyon-view"
   },
   {
    "out": "rooms/rocky-ledge.webp",
    "size": "room",
-   "prompt": "A rocky ledge halfway down a canyon wall."
+   "prompt": "A rocky ledge halfway down a canyon wall.",
+   "label": "rocky-ledge"
   },
   {
    "out": "rooms/canyon-bottom.webp",
    "size": "room",
-   "prompt": "The bottom of a canyon beside a rushing river, cliffs towering above."
+   "prompt": "The bottom of a canyon beside a rushing river, cliffs towering above.",
+   "label": "canyon-bottom"
   },
   {
    "out": "rooms/end-of-rainbow.webp",
    "size": "room",
-   "prompt": "A small rocky beach by a river where a shimmering rainbow touches the ground."
+   "prompt": "A bright rainbow arching down to touch a small rocky river beach.",
+   "label": "end-of-rainbow"
   },
   {
    "out": "rooms/on-rainbow.webp",
    "size": "room",
-   "prompt": "Standing on top of a solid rainbow arching over a waterfall gorge."
+   "prompt": "A huge bright rainbow arching like a bridge across a river gorge beside a waterfall, seen from on top of the rainbow.",
+   "label": "on-rainbow"
   },
   {
    "out": "rooms/aragain-falls.webp",
    "size": "room",
-   "prompt": "The top of a huge waterfall with a rainbow crossing the gorge."
+   "prompt": "The top of a huge waterfall with a rainbow crossing the gorge.",
+   "label": "aragain-falls"
   },
   {
    "out": "rooms/stone-barrow.webp",
    "size": "room",
-   "prompt": "A huge ancient stone barrow with a massive stone door in a hillside."
+   "prompt": "A huge ancient stone barrow with a massive stone door in a hillside.",
+   "label": "stone-barrow"
   },
   {
    "out": "rooms/cellar.webp",
-   "size": "room",
-   "prompt": "A dark damp cellar with a narrow passage, a steep metal ramp and stairs up to a trap door."
+   "size": "under",
+   "prompt": "A dark damp stone cellar, a steep metal ramp rising on one side and wooden stairs up to a trap door in the ceiling.",
+   "label": "cellar"
   },
   {
    "out": "rooms/troll-room.webp",
-   "size": "room",
-   "prompt": "A small underground room with passages east and south, bloodstains and deep axe scratches on the walls."
+   "size": "under",
+   "prompt": "A small underground room with passages east and south, bloodstains and deep axe scratches on the walls.",
+   "label": "troll-room"
   },
   {
    "out": "rooms/east-of-chasm.webp",
-   "size": "room",
-   "prompt": "The east edge of a bottomless underground chasm, a narrow passage."
+   "size": "under",
+   "prompt": "The east edge of a bottomless underground chasm, a narrow passage.",
+   "label": "east-of-chasm"
   },
   {
    "out": "rooms/gallery.webp",
-   "size": "room",
-   "prompt": "An underground art gallery, mostly stripped bare, one fine painting on the wall."
+   "size": "under",
+   "prompt": "A stone hall with bare walls and empty picture hooks, one fine framed oil painting hanging in the middle.",
+   "label": "gallery"
   },
   {
    "out": "rooms/studio.webp",
-   "size": "room",
-   "prompt": "An artist's studio underground splattered with paint, a fireplace chimney in the wall."
+   "size": "under",
+   "prompt": "An artist's studio underground splattered with paint, a fireplace chimney in the wall.",
+   "label": "studio"
   },
   {
    "out": "rooms/east-west-passage.webp",
-   "size": "room",
-   "prompt": "A narrow underground east-west passage with a stairway leading down."
+   "size": "under",
+   "prompt": "A narrow underground east-west passage with a stairway leading down.",
+   "label": "east-west-passage"
   },
   {
    "out": "rooms/round-room.webp",
-   "size": "room",
-   "prompt": "A circular stone underground room with passages leading off in all directions."
+   "size": "under",
+   "prompt": "A circular stone underground room with passages leading off in all directions.",
+   "label": "round-room"
   },
   {
    "out": "rooms/north-south-passage.webp",
-   "size": "room",
-   "prompt": "A high underground north-south passage."
+   "size": "under",
+   "prompt": "A high narrow stone tunnel running straight ahead.",
+   "label": "north-south-passage"
   },
   {
    "out": "rooms/chasm.webp",
-   "size": "room",
-   "prompt": "A deep underground chasm running southwest to northeast, a path along the rim."
+   "size": "under",
+   "prompt": "A narrow path along the rim of a bottomless black chasm inside a cavern.",
+   "label": "chasm"
   },
   {
    "out": "rooms/deep-canyon.webp",
-   "size": "room",
-   "prompt": "The south edge of a deep underground canyon, the roar of water below."
+   "size": "under",
+   "prompt": "The south edge of a deep underground canyon, the roar of water below.",
+   "label": "deep-canyon"
   },
   {
    "out": "rooms/loud-room.webp",
-   "size": "room",
-   "prompt": "A large underground room with a ceiling too high to see, deafening with the roar of water, a platinum bar on the ground."
+   "size": "under",
+   "prompt": "A large underground room with a ceiling too high to see, deafening with the roar of water, a platinum bar on the ground.",
+   "label": "loud-room"
   },
   {
    "out": "rooms/damp-cave.webp",
-   "size": "room",
-   "prompt": "A damp cave narrowing to a crack."
+   "size": "under",
+   "prompt": "A damp cave narrowing to a crack.",
+   "label": "damp-cave"
   },
   {
    "out": "rooms/reservoir-south.webp",
    "size": "room",
-   "prompt": "The south shore of a huge underground reservoir, dark water."
+   "prompt": "The south shore of a huge underground reservoir, dark water.",
+   "label": "reservoir-south"
   },
   {
    "out": "rooms/reservoir.webp",
    "size": "room",
-   "prompt": "The muddy bed of a drained underground reservoir."
+   "prompt": "The muddy bed of a drained underground reservoir.",
+   "label": "reservoir"
   },
   {
    "out": "rooms/reservoir-north.webp",
    "size": "room",
-   "prompt": "The north shore of a huge underground reservoir, a slimy stairway."
+   "prompt": "The north shore of a huge underground reservoir, a slimy stairway.",
+   "label": "reservoir-north"
   },
   {
    "out": "rooms/stream-view.webp",
    "size": "room",
-   "prompt": "Beside a gently flowing underground stream."
+   "prompt": "Beside a gently flowing underground stream.",
+   "label": "stream-view"
   },
   {
    "out": "rooms/stream.webp",
    "size": "room",
-   "prompt": "On a quiet underground stream in a small boat."
+   "prompt": "On a quiet underground stream in a small boat.",
+   "label": "stream"
   },
   {
    "out": "rooms/dam.webp",
    "size": "room",
-   "prompt": "The top of a great concrete underground dam with a control panel and a large metal bolt."
+   "prompt": "The top of a great concrete dam holding back dark water, a control panel with a large metal bolt.",
+   "label": "dam"
   },
   {
    "out": "rooms/dam-lobby.webp",
    "size": "room",
-   "prompt": "A waiting room of a dam visitor centre, with brochures and matchbooks."
+   "prompt": "A waiting room of a dam visitor centre, with brochures and matchbooks.",
+   "label": "dam-lobby"
   },
   {
    "out": "rooms/maintenance-room.webp",
-   "size": "room",
-   "prompt": "A maintenance room with a row of coloured buttons, tool chests and a leaking pipe."
+   "size": "under",
+   "prompt": "A maintenance room with a row of coloured buttons, tool chests and a leaking pipe.",
+   "label": "maintenance-room"
   },
   {
    "out": "rooms/dam-base.webp",
    "size": "room",
-   "prompt": "The base of a towering dam beside a river."
+   "prompt": "The base of a towering dam beside a river.",
+   "label": "dam-base"
   },
   {
    "out": "rooms/narrow-passage.webp",
-   "size": "room",
-   "prompt": "A long narrow underground passage."
+   "size": "under",
+   "prompt": "A long narrow underground passage.",
+   "label": "narrow-passage"
   },
   {
    "out": "rooms/mirror-room.webp",
-   "size": "room",
-   "prompt": "A large square underground room with an enormous mirror filling one wall."
+   "size": "under",
+   "prompt": "An enormous mirror in an ornate frame filling the whole wall of a square stone chamber.",
+   "label": "mirror-room"
   },
   {
    "out": "rooms/winding-passage.webp",
-   "size": "room",
-   "prompt": "A winding underground passage."
+   "size": "under",
+   "prompt": "A winding underground passage.",
+   "label": "winding-passage"
   },
   {
    "out": "rooms/cave.webp",
-   "size": "room",
-   "prompt": "A small cave with a dark staircase leading down."
+   "size": "under",
+   "prompt": "A small cave with a dark staircase leading down.",
+   "label": "cave"
   },
   {
    "out": "rooms/twisting-passage.webp",
-   "size": "room",
-   "prompt": "A twisting underground passage."
+   "size": "under",
+   "prompt": "A twisting underground passage.",
+   "label": "twisting-passage"
   },
   {
    "out": "rooms/cold-passage.webp",
-   "size": "room",
-   "prompt": "A cold damp underground corridor."
+   "size": "under",
+   "prompt": "A cold damp underground corridor.",
+   "label": "cold-passage"
   },
   {
    "out": "rooms/slide-room.webp",
-   "size": "room",
-   "prompt": "A small chamber with a steep metal slide twisting downward."
+   "size": "under",
+   "prompt": "A small stone chamber with a steep metal chute sloping down into a dark hole in the floor.",
+   "label": "slide-room"
   },
   {
    "out": "rooms/engravings-cave.webp",
-   "size": "room",
-   "prompt": "A cave whose wall is covered with ancient engravings."
+   "size": "under",
+   "prompt": "A cave whose wall is covered with ancient engravings.",
+   "label": "engravings-cave"
   },
   {
    "out": "rooms/atlantis-room.webp",
-   "size": "room",
-   "prompt": "An ancient underwater-themed room, long submerged, with a crystal trident."
+   "size": "under",
+   "prompt": "An ancient underwater-themed room, long submerged, with a crystal trident.",
+   "label": "atlantis-room"
   },
   {
    "out": "rooms/dome-room.webp",
-   "size": "room",
-   "prompt": "The rim of a vast dome, a wooden railing around a dark pit far below."
+   "size": "under",
+   "prompt": "A wooden railing at the edge of a huge dark pit, a stone dome overhead.",
+   "label": "dome-room"
   },
   {
    "out": "rooms/torch-room.webp",
-   "size": "room",
-   "prompt": "A large room with a white marble pedestal holding a flaming torch."
+   "size": "under",
+   "prompt": "A large room with a white marble pedestal holding a flaming torch.",
+   "label": "torch-room"
   },
   {
    "out": "rooms/temple.webp",
-   "size": "room",
-   "prompt": "The north end of a large underground temple, prayers inscribed on the wall."
+   "size": "under",
+   "prompt": "The north end of a large underground temple, prayers inscribed on the wall.",
+   "label": "temple"
   },
   {
    "out": "rooms/egyptian-room.webp",
-   "size": "room",
-   "prompt": "A room like an Egyptian tomb with a gold coffin."
+   "size": "under",
+   "prompt": "A room like an Egyptian tomb with a gold coffin.",
+   "label": "egyptian-room"
   },
   {
    "out": "rooms/altar.webp",
-   "size": "room",
-   "prompt": "The south end of a temple with an altar, candles and a black book."
+   "size": "under",
+   "prompt": "The south end of a temple with an altar, candles and a black book.",
+   "label": "altar"
   },
   {
    "out": "rooms/entrance-to-hades.webp",
-   "size": "room",
-   "prompt": "The gateway to the underworld, a crowd of evil spirits barring the way."
+   "size": "under",
+   "prompt": "The gateway to the underworld, a crowd of evil spirits barring the way.",
+   "label": "entrance-to-hades"
   },
   {
    "out": "rooms/land-of-dead.webp",
-   "size": "room",
-   "prompt": "A desolate land of the dead with heaps of bones and a crystal skull."
+   "size": "under",
+   "prompt": "A desolate land of the dead with heaps of bones and a crystal skull.",
+   "label": "land-of-dead"
   },
   {
    "out": "rooms/mine-entrance.webp",
-   "size": "room",
-   "prompt": "The entrance to an abandoned coal mine, timbered tunnel."
+   "size": "under",
+   "prompt": "The entrance to an abandoned coal mine, timbered tunnel.",
+   "label": "mine-entrance"
   },
   {
    "out": "rooms/squeaky-room.webp",
-   "size": "room",
-   "prompt": "A small room echoing with squeaks from a passage."
+   "size": "under",
+   "prompt": "A small bare stone room with a low ceiling.",
+   "label": "squeaky-room"
   },
   {
    "out": "rooms/bat-room.webp",
-   "size": "room",
-   "prompt": "A cave with a giant vampire bat hanging from the ceiling."
+   "size": "under",
+   "prompt": "A cave ceiling with one giant bat hanging upside down, wings folded.",
+   "label": "bat-room"
   },
   {
    "out": "rooms/shaft-room.webp",
-   "size": "room",
-   "prompt": "A large room with a shaft in the floor and a basket hanging on a chain."
+   "size": "under",
+   "prompt": "A large room with a shaft in the floor and a basket hanging on a chain.",
+   "label": "shaft-room"
   },
   {
    "out": "rooms/smelly-room.webp",
-   "size": "room",
-   "prompt": "A small room with a foul smell rising from a hole in the floor."
+   "size": "under",
+   "prompt": "A small room with a foul smell rising from a hole in the floor.",
+   "label": "smelly-room"
   },
   {
    "out": "rooms/gas-room.webp",
-   "size": "room",
-   "prompt": "A small room that reeks of coal gas."
+   "size": "under",
+   "prompt": "A small room that reeks of coal gas.",
+   "label": "gas-room"
   },
   {
    "out": "rooms/coal-mine.webp",
-   "size": "room",
-   "prompt": "A branching non-descript coal mine tunnel."
+   "size": "under",
+   "prompt": "A branching non-descript coal mine tunnel.",
+   "label": "coal-mine"
   },
   {
    "out": "rooms/ladder-top.webp",
-   "size": "room",
-   "prompt": "The top of a rickety wooden ladder in a mine."
+   "size": "under",
+   "prompt": "The top of a rickety wooden ladder in a mine.",
+   "label": "ladder-top"
   },
   {
    "out": "rooms/ladder-bottom.webp",
-   "size": "room",
-   "prompt": "The bottom of a rickety wooden ladder in a mine."
+   "size": "under",
+   "prompt": "The bottom of a rickety wooden ladder in a mine.",
+   "label": "ladder-bottom"
   },
   {
    "out": "rooms/timber-room.webp",
-   "size": "room",
-   "prompt": "A mine room with broken timbers and a narrow crawlway."
+   "size": "under",
+   "prompt": "A mine room with broken timbers and a narrow crawlway.",
+   "label": "timber-room"
   },
   {
    "out": "rooms/drafty-room.webp",
-   "size": "room",
-   "prompt": "A small drafty room at the bottom of a shaft, a basket on a chain."
+   "size": "under",
+   "prompt": "A small drafty room at the bottom of a shaft, a basket on a chain.",
+   "label": "drafty-room"
   },
   {
    "out": "rooms/machine-room.webp",
-   "size": "room",
-   "prompt": "A large cold room with a strange machine like a clothes dryer with a lid and a switch."
+   "size": "under",
+   "prompt": "A large cold room with a strange machine like a clothes dryer with a lid and a switch.",
+   "label": "machine-room"
   },
   {
    "out": "rooms/maze.webp",
-   "size": "room",
-   "prompt": "A maze of twisty little underground passages, all alike."
+   "size": "under",
+   "prompt": "A maze of twisty little underground passages, all alike.",
+   "label": "maze"
   },
   {
    "out": "rooms/dead-end.webp",
-   "size": "room",
-   "prompt": "A dead end in a rock passage."
+   "size": "under",
+   "prompt": "A dead end in a rock passage.",
+   "label": "dead-end"
   },
   {
    "out": "rooms/grating-room.webp",
-   "size": "room",
-   "prompt": "A small underground room below a locked iron grating in the ceiling."
+   "size": "under",
+   "prompt": "A small underground room below a locked iron grating in the ceiling.",
+   "label": "grating-room"
   },
   {
    "out": "rooms/cyclops-room.webp",
-   "size": "room",
-   "prompt": "A room with a staircase, guarded by a huge hungry one-eyed cyclops."
+   "size": "under",
+   "prompt": "A room with a staircase, guarded by a huge hungry one-eyed cyclops.",
+   "label": "cyclops-room"
   },
   {
    "out": "rooms/strange-passage.webp",
-   "size": "room",
-   "prompt": "A long strange passage."
+   "size": "under",
+   "prompt": "A long narrow stone tunnel.",
+   "label": "strange-passage"
   },
   {
    "out": "rooms/treasure-room.webp",
-   "size": "room",
-   "prompt": "A thief's lair: a large room piled with stolen treasures."
+   "size": "under",
+   "prompt": "A thief's lair: a large room piled with stolen treasures.",
+   "label": "treasure-room"
   },
   {
    "out": "rooms/frigid-river.webp",
    "size": "room",
-   "prompt": "A fast cold river between high cliffs, seen from a small inflatable boat."
+   "prompt": "A fast cold river between high cliffs, seen from a small inflatable boat.",
+   "label": "frigid-river"
   },
   {
    "out": "rooms/white-cliffs-beach.webp",
    "size": "room",
-   "prompt": "A narrow beach at the foot of white cliffs beside a river."
+   "prompt": "A narrow beach at the foot of white cliffs beside a river.",
+   "label": "white-cliffs-beach"
   },
   {
    "out": "rooms/sandy-beach.webp",
    "size": "room",
-   "prompt": "A large sandy beach beside a river."
+   "prompt": "A large sandy beach beside a river.",
+   "label": "sandy-beach"
   },
   {
    "out": "rooms/sandy-cave.webp",
-   "size": "room",
-   "prompt": "A sand-filled cave."
+   "size": "under",
+   "prompt": "A sand-filled cave.",
+   "label": "sandy-cave"
   },
   {
    "out": "rooms/shore.webp",
    "size": "room",
-   "prompt": "The river shore just above a great waterfall."
+   "prompt": "A rocky river bank just above the brink of a great waterfall.",
+   "label": "shore"
   },
   {
    "out": "rooms/living-room-trapdoor-open.webp",
    "size": "room",
-   "prompt": "A living room with an oriental rug pushed aside, an open trap door in the floor showing a dark staircase down, a glass trophy case.",
-   "seedOf": "rooms/living-room.webp"
+   "prompt": "A square open trap door in a wooden floor, dark stairs leading down, a rolled-up rug beside it, in a living room.",
+   "seedOf": "rooms/living-room.webp",
+   "label": "living-room-trapdoor-open"
   },
   {
    "out": "rooms/living-room-rug-moved.webp",
    "size": "room",
    "prompt": "A living room with an oriental rug pushed aside revealing a closed wooden trap door in the floor, a glass trophy case.",
-   "seedOf": "rooms/living-room.webp"
+   "seedOf": "rooms/living-room.webp",
+   "label": "living-room-rug-moved"
   },
   {
    "out": "rooms/kitchen-window-open.webp",
    "size": "room",
    "prompt": "A farmhouse kitchen with a wooden table, a dark staircase leading up, a brick chimney and a small window wide open.",
-   "seedOf": "rooms/kitchen.webp"
+   "seedOf": "rooms/kitchen.webp",
+   "label": "kitchen-window-open"
   },
   {
    "out": "rooms/behind-house-window-open.webp",
    "size": "room",
-   "prompt": "The back of a white clapboard house with one small window wide open, a path leading east into forest.",
-   "seedOf": "rooms/behind-house.webp"
+   "prompt": "The back of a big bright white painted wooden colonial house with one small window wide open, a path leading east into forest.",
+   "seedOf": "rooms/behind-house.webp",
+   "label": "behind-house-window-open"
   },
   {
    "out": "rooms/west-of-house-mailbox-open.webp",
    "size": "room",
-   "prompt": "An open field west of a white clapboard house with a boarded-up front door, a small mailbox on a post with its door hanging open, forest behind.",
-   "seedOf": "rooms/west-of-house.webp"
+   "prompt": "A big white wooden house seen from its front lawn, the front door boarded up with planks, a small mailbox on a post in the foreground with its door hanging open.",
+   "seedOf": "rooms/west-of-house.webp",
+   "label": "west-of-house-mailbox-open"
   },
   {
    "out": "rooms/troll-room-troll.webp",
-   "size": "room",
+   "size": "under",
    "prompt": "A small underground room where a nasty-looking troll brandishing a bloody axe blocks the passages.",
-   "seedOf": "rooms/troll-room.webp"
+   "seedOf": "rooms/troll-room.webp",
+   "label": "troll-room-troll"
   },
   {
    "out": "rooms/cyclops-room-empty.webp",
-   "size": "room",
+   "size": "under",
    "prompt": "A room with a staircase and a huge cyclops-shaped hole smashed through the wall.",
-   "seedOf": "rooms/cyclops-room.webp"
+   "seedOf": "rooms/cyclops-room.webp",
+   "label": "cyclops-room-empty"
   },
   {
    "out": "rooms/up-a-tree-no-egg.webp",
    "size": "room",
    "prompt": "View from high in the branches of a large tree, an empty bird's nest on a branch, forest canopy all around.",
-   "seedOf": "rooms/up-a-tree.webp"
+   "seedOf": "rooms/up-a-tree.webp",
+   "label": "up-a-tree-no-egg"
   },
   {
    "out": "rooms/loud-room-no-bar.webp",
-   "size": "room",
+   "size": "under",
    "prompt": "A large underground room with a ceiling too high to see, deafening with the roar of water.",
-   "seedOf": "rooms/loud-room.webp"
+   "seedOf": "rooms/loud-room.webp",
+   "label": "loud-room-no-bar"
   },
   {
    "out": "objects/jade-figurine.webp",
    "size": "item",
-   "prompt": "an exquisite jade figurine"
+   "prompt": "an exquisite jade figurine",
+   "label": "jade-figurine"
   },
   {
    "out": "objects/torch.webp",
    "size": "item",
-   "prompt": "a flaming ivory torch"
+   "prompt": "an ivory torch, a carved white handle with a flame burning at the top",
+   "label": "torch"
   },
   {
    "out": "objects/lunch.webp",
    "size": "item",
-   "prompt": "a hot pepper sandwich wrapped in paper"
+   "prompt": "a sandwich",
+   "label": "lunch"
   },
   {
    "out": "objects/matchbook.webp",
    "size": "item",
-   "prompt": "a matchbook"
+   "prompt": "a small book of paper matches",
+   "label": "matchbook"
   },
   {
    "out": "objects/trident.webp",
    "size": "item",
-   "prompt": "a crystal trident"
+   "prompt": "a crystal pitchfork with three prongs",
+   "label": "trident"
   },
   {
    "out": "objects/map.webp",
    "size": "item",
-   "prompt": "an ancient parchment map of a forest"
+   "prompt": "an ancient parchment map of a forest",
+   "label": "map"
   },
   {
    "out": "objects/candles.webp",
    "size": "item",
-   "prompt": "a pair of candles"
+   "prompt": "a pair of candles",
+   "label": "candles"
   },
   {
    "out": "objects/axe.webp",
    "size": "item",
-   "prompt": "a bloody battle axe"
+   "prompt": "a bloody battle axe",
+   "label": "axe"
   },
   {
    "out": "objects/manual.webp",
    "size": "item",
-   "prompt": "a small paper owner's manual booklet"
+   "prompt": "a small paper owner's manual booklet",
+   "label": "manual"
   },
   {
    "out": "objects/rope.webp",
    "size": "item",
-   "prompt": "a large coil of rope"
+   "prompt": "a large coil of rope",
+   "label": "rope"
   },
   {
    "out": "objects/coal.webp",
    "size": "item",
-   "prompt": "a small pile of coal"
+   "prompt": "a small pile of coal",
+   "label": "coal"
   },
   {
    "out": "objects/punctured-boat.webp",
    "size": "item",
-   "prompt": "a punctured, deflated rubber boat"
+   "prompt": "a heap of crumpled grey plastic sheeting",
+   "label": "punctured-boat"
   },
   {
    "out": "objects/leaflet.webp",
    "size": "item",
-   "prompt": "a folded printed leaflet"
+   "prompt": "a small folded pamphlet",
+   "label": "leaflet"
   },
   {
    "out": "objects/canary.webp",
    "size": "item",
-   "prompt": "a golden clockwork canary"
+   "prompt": "a golden mechanical toy songbird",
+   "label": "canary"
   },
   {
    "out": "objects/bell.webp",
    "size": "item",
-   "prompt": "a small brass bell"
+   "prompt": "a small brass bell",
+   "label": "bell"
   },
   {
    "out": "objects/burned-out-lantern.webp",
    "size": "item",
-   "prompt": "a burned-out, useless old lantern"
+   "prompt": "an unlit dark brass lantern, cold and dead",
+   "label": "burned-out-lantern"
   },
   {
    "out": "objects/painting.webp",
    "size": "item",
-   "prompt": "a beautiful oil painting in a frame"
+   "prompt": "a beautiful oil painting in a frame",
+   "label": "painting"
   },
   {
    "out": "objects/skeleton-key.webp",
    "size": "item",
-   "prompt": "an old skeleton key"
+   "prompt": "an old skeleton key",
+   "label": "skeleton-key"
   },
   {
    "out": "objects/bag-of-coins.webp",
    "size": "item",
-   "prompt": "an old leather bag bulging with coins"
+   "prompt": "an old leather bag bulging with coins",
+   "label": "bag-of-coins"
   },
   {
    "out": "objects/sack.webp",
    "size": "item",
-   "prompt": "an elongated brown paper sack"
+   "prompt": "an elongated brown paper sack",
+   "label": "sack"
   },
   {
    "out": "objects/egg.webp",
    "size": "item",
-   "prompt": "a large jewel-encrusted golden egg"
+   "prompt": "a large jewel-encrusted golden egg",
+   "label": "egg"
   },
   {
    "out": "objects/pump.webp",
    "size": "item",
-   "prompt": "a small hand-held air pump"
+   "prompt": "a small hand-held air pump",
+   "label": "pump"
   },
   {
    "out": "objects/screwdriver.webp",
    "size": "item",
-   "prompt": "a screwdriver"
+   "prompt": "a screwdriver",
+   "label": "screwdriver"
   },
   {
    "out": "objects/broken-egg.webp",
    "size": "item",
-   "prompt": "a smashed jewel-encrusted golden egg"
+   "prompt": "a smashed jewel-encrusted golden egg",
+   "label": "broken-egg"
   },
   {
    "out": "objects/emerald.webp",
    "size": "item",
-   "prompt": "a large emerald"
+   "prompt": "a large emerald",
+   "label": "emerald"
   },
   {
    "out": "objects/scarab.webp",
    "size": "item",
-   "prompt": "a beautiful jeweled scarab"
+   "prompt": "a beautiful jeweled scarab",
+   "label": "scarab"
   },
   {
    "out": "objects/shovel.webp",
    "size": "item",
-   "prompt": "a shovel"
+   "prompt": "a shovel",
+   "label": "shovel"
   },
   {
    "out": "objects/bauble.webp",
    "size": "item",
-   "prompt": "a beautiful brass bauble"
+   "prompt": "a beautiful brass bauble",
+   "label": "bauble"
   },
   {
    "out": "objects/nest.webp",
    "size": "item",
-   "prompt": "a bird's nest"
+   "prompt": "a bird's nest",
+   "label": "nest"
   },
   {
    "out": "objects/gunk.webp",
    "size": "item",
-   "prompt": "a blob of viscous gunk from a tube"
+   "prompt": "a blob of viscous gunk from a tube",
+   "label": "gunk"
   },
   {
    "out": "objects/bottle.webp",
    "size": "item",
-   "prompt": "a clear glass bottle"
+   "prompt": "a clear glass bottle",
+   "label": "bottle"
   },
   {
    "out": "objects/skull.webp",
    "size": "item",
-   "prompt": "a crystal skull"
+   "prompt": "a crystal skull",
+   "label": "skull"
   },
   {
    "out": "objects/slag.webp",
    "size": "item",
-   "prompt": "a small lump of black vitreous slag"
+   "prompt": "a small lump of black vitreous slag",
+   "label": "slag"
   },
   {
    "out": "objects/lantern.webp",
    "size": "item",
-   "prompt": "a battery-powered brass lantern, unlit"
+   "prompt": "a battery-powered brass lantern, unlit",
+   "label": "lantern"
   },
   {
    "out": "objects/broken-canary.webp",
    "size": "item",
-   "prompt": "a broken golden clockwork canary"
+   "prompt": "a smashed golden mechanical toy songbird, springs and gears spilling out",
+   "label": "broken-canary"
   },
   {
    "out": "objects/pot-of-gold.webp",
    "size": "item",
-   "prompt": "a pot of gold coins"
+   "prompt": "a pot of gold coins",
+   "label": "pot-of-gold"
   },
   {
    "out": "objects/leaves.webp",
    "size": "item",
-   "prompt": "a pile of autumn leaves"
+   "prompt": "a pile of autumn leaves",
+   "label": "leaves"
   },
   {
    "out": "objects/broken-lantern.webp",
    "size": "item",
-   "prompt": "a smashed brass lantern"
+   "prompt": "a smashed brass lantern with broken glass, unlit",
+   "label": "broken-lantern"
   },
   {
    "out": "objects/nasty-knife.webp",
    "size": "item",
-   "prompt": "a nasty-looking knife"
+   "prompt": "a nasty-looking knife",
+   "label": "nasty-knife"
   },
   {
    "out": "objects/coffin.webp",
    "size": "item",
-   "prompt": "a solid gold coffin, Egyptian style"
+   "prompt": "a solid gold coffin, Egyptian style",
+   "label": "coffin"
   },
   {
    "out": "objects/label.webp",
    "size": "item",
-   "prompt": "a small tan paper label"
+   "prompt": "a small tan paper label",
+   "label": "label"
   },
   {
    "out": "objects/timber.webp",
    "size": "item",
-   "prompt": "a broken wooden timber"
+   "prompt": "a broken wooden timber",
+   "label": "timber"
   },
   {
    "out": "objects/buoy.webp",
    "size": "item",
-   "prompt": "a red river buoy"
+   "prompt": "a red floating marker buoy",
+   "label": "buoy"
   },
   {
    "out": "objects/water.webp",
    "size": "item",
-   "prompt": "a splash of clear water"
+   "prompt": "a splash of clear water",
+   "label": "water"
   },
   {
    "out": "objects/diamond.webp",
    "size": "item",
-   "prompt": "a huge sparkling diamond"
+   "prompt": "a huge sparkling diamond",
+   "label": "diamond"
   },
   {
    "out": "objects/tube.webp",
    "size": "item",
-   "prompt": "a tube like a toothpaste tube"
+   "prompt": "a tube like a toothpaste tube",
+   "label": "tube"
   },
   {
    "out": "objects/black-book.webp",
    "size": "item",
-   "prompt": "a large black book"
+   "prompt": "a closed black leather prayer book",
+   "label": "black-book"
   },
   {
    "out": "objects/platinum-bar.webp",
    "size": "item",
-   "prompt": "a large bar of platinum"
+   "prompt": "a shiny silver-white platinum ingot",
+   "label": "platinum-bar"
   },
   {
    "out": "objects/sceptre.webp",
    "size": "item",
-   "prompt": "an ornamented royal sceptre"
+   "prompt": "an ornamented royal sceptre",
+   "label": "sceptre"
   },
   {
    "out": "objects/boat.webp",
    "size": "item",
-   "prompt": "an inflated rubber raft boat"
+   "prompt": "an inflated rubber raft boat",
+   "label": "boat"
   },
   {
    "out": "objects/bracelet.webp",
    "size": "item",
-   "prompt": "a sapphire-encrusted bracelet"
+   "prompt": "a sapphire-encrusted bracelet",
+   "label": "bracelet"
   },
   {
    "out": "objects/guidebook.webp",
    "size": "item",
-   "prompt": "a tourist guidebook"
+   "prompt": "a tourist guidebook",
+   "label": "guidebook"
   },
   {
    "out": "objects/garlic.webp",
    "size": "item",
-   "prompt": "a clove of garlic"
+   "prompt": "a clove of garlic",
+   "label": "garlic"
   },
   {
    "out": "objects/plastic.webp",
    "size": "item",
-   "prompt": "a folded pile of plastic with a valve, a deflated boat"
+   "prompt": "a folded pile of grey plastic sheeting with a valve",
+   "label": "plastic"
   },
   {
    "out": "objects/sword.webp",
    "size": "item",
-   "prompt": "an elvish sword of great antiquity"
+   "prompt": "an elvish sword of great antiquity",
+   "label": "sword"
   },
   {
    "out": "objects/trunk.webp",
    "size": "item",
-   "prompt": "a trunk overflowing with jewels"
+   "prompt": "a trunk overflowing with jewels",
+   "label": "trunk"
   },
   {
    "out": "objects/rusty-knife.webp",
    "size": "item",
-   "prompt": "a rusty knife"
+   "prompt": "a rusty knife",
+   "label": "rusty-knife"
   },
   {
    "out": "objects/wrench.webp",
    "size": "item",
-   "prompt": "a wrench"
+   "prompt": "a steel spanner",
+   "label": "wrench"
   },
   {
    "out": "objects/chalice.webp",
    "size": "item",
-   "prompt": "a silver chalice"
+   "prompt": "a silver chalice",
+   "label": "chalice"
   },
   {
    "out": "objects/stiletto.webp",
    "size": "item",
-   "prompt": "a vicious stiletto dagger"
+   "prompt": "a vicious stiletto dagger",
+   "label": "stiletto"
   },
   {
    "out": "objects/mailbox.webp",
    "size": "item",
-   "prompt": "a small mailbox on a post"
+   "prompt": "a small mailbox on a post",
+   "label": "mailbox"
   },
   {
    "out": "objects/trophy-case.webp",
    "size": "item",
-   "prompt": "a glass-fronted wooden trophy case"
+   "prompt": "a glass-fronted wooden trophy case",
+   "label": "trophy-case"
   },
   {
    "out": "objects/kitchen-table.webp",
    "size": "item",
-   "prompt": "a plain wooden kitchen table"
+   "prompt": "a plain wooden kitchen table",
+   "label": "kitchen-table"
   },
   {
    "out": "creatures/troll.webp",
    "size": "item",
-   "prompt": "A creature: a nasty-looking troll brandishing a bloody axe"
+   "prompt": "A creature: a nasty-looking troll brandishing a bloody axe",
+   "label": "troll"
   },
   {
    "out": "creatures/thief.webp",
    "size": "item",
-   "prompt": "A creature: a lean, suspicious-looking thief carrying a large bag and a stiletto"
+   "prompt": "A creature: a lean, suspicious-looking thief carrying a large bag and a stiletto",
+   "label": "thief"
   },
   {
    "out": "creatures/cyclops.webp",
    "size": "item",
-   "prompt": "A creature: a huge hungry one-eyed cyclops"
+   "prompt": "A creature: a huge hungry one-eyed cyclops",
+   "label": "cyclops"
   },
   {
    "out": "creatures/bat.webp",
    "size": "item",
-   "prompt": "A creature: a giant vampire bat holding its nose"
+   "prompt": "A creature: a giant vampire bat holding its nose",
+   "label": "bat"
   },
   {
    "out": "creatures/ghosts.webp",
    "size": "item",
-   "prompt": "A creature: a host of jeering evil spirits"
+   "prompt": "A creature: a host of jeering evil spirits",
+   "label": "ghosts"
   },
   {
    "out": "objects/lantern-lit.webp",
    "size": "item",
    "prompt": "a battery-powered brass lantern, glowing brightly",
-   "seedOf": "objects/lantern.webp"
+   "seedOf": "objects/lantern.webp",
+   "label": "lantern-lit"
   }
  ]
 }
